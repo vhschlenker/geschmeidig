@@ -80,15 +80,15 @@ export function oeffnePlayer({
   haupt.append(phaseText, nameText, timerText, balkenAussen, dauerText, hinweisText, anleitungText, atemText);
 
   const steuerung = el('div', 'player-steuerung');
-  const zurueckKnopf = el('button', 'player-knopf');
-  zurueckKnopf.append(icon(ICON_VORHERIGER), el('span', undefined, 'Zurück'));
+  const zurueckKnopf = el('button', 'player-knopf player-knopf-seitlich');
+  zurueckKnopf.append(icon(ICON_VORHERIGER), el('span', 'player-knopf-text', 'Zurück'));
   zurueckKnopf.setAttribute('aria-label', 'Vorherige Übung');
   const pauseKnopf = el('button', 'player-knopf player-pause');
   const pauseIcon = el('span', 'player-pause-icon');
-  const pauseText = el('span');
+  const pauseText = el('span', 'player-knopf-text');
   pauseKnopf.append(pauseIcon, pauseText);
-  const weiterKnopf = el('button', 'player-knopf');
-  weiterKnopf.append(el('span', undefined, 'Weiter'), icon(ICON_NAECHSTER));
+  const weiterKnopf = el('button', 'player-knopf player-knopf-seitlich');
+  weiterKnopf.append(el('span', 'player-knopf-text', 'Weiter'), icon(ICON_NAECHSTER));
   weiterKnopf.setAttribute('aria-label', 'Nächste Übung');
   for (const knopf of [zurueckKnopf, pauseKnopf, weiterKnopf]) knopf.type = 'button';
   steuerung.append(zurueckKnopf, pauseKnopf, weiterKnopf);

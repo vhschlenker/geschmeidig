@@ -406,7 +406,7 @@ button.primary {
   background: var(--akzent);
   border-color: var(--akzent);
   color: var(--akzent-text);
-  min-width: 11rem;
+  min-width: 0;
 }
 
 .ton-einstellungen {
@@ -475,4 +475,18 @@ button.primary {
 .player-anleitung,
 .player-timer {
   max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .player-steuerung {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .player-knopf-seitlich .player-knopf-text {
+    display: none;
+  }
+
+  .player-knopf-seitlich {
+    padding-inline: 0.9rem;
+  }
 }
