@@ -465,7 +465,7 @@ button.primary {
   }
 }
 
-.player-knopf span {
+.player-knopf-text {
   overflow: hidden;
   text-overflow: ellipsis;
 }
