@@ -106,6 +106,7 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
 
   const pool = poolIds
     .filter((id) => !ausgeschlossen.has(id) && !basisIds.includes(id))
+    .filter((id) => !extraIds.includes(id))
     .map((id) => uebungen.get(id))
     .filter((u) => u !== undefined)
     .filter((u) => u.equipment !== 'theraband' || hatBand)
@@ -150,21 +151,32 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
 }
 
 // Aktualisiert Verlauf und Statistik nach einer ausgegebenen Routine.
+// Ein erneuter Aufruf für denselben Slot und Tag ersetzt den Eintrag,
+// ohne die Zähler doppelt zu erhöhen.
 export function routineRegistrieren(zustand, routine) {
-  const ids = [...routine.basis, ...routine.rotation].map((u) => u.id);
+  const neu = [...routine.basis, ...routine.rotation].map((u) => u.id);
+  const vorher = zustand.verlauf?.[routine.slotKey]?.[routine.datum] ?? [];
+  const gezeigt = { ...(zustand.gezeigt ?? {}) };
+  for (const id of vorher) {
+    if (neu.includes(id)) continue;
+    const eintrag = gezeigt[id];
+    if (!eintrag) continue;
+    if (eintrag.anzahl <= 1) delete gezeigt[id];
+    else gezeigt[id] = { ...eintrag, anzahl: eintrag.anzahl - 1 };
+  }
+  for (const id of neu) {
+    const schonVorhanden = vorher.includes(id);
+    gezeigt[id] = {
+      anzahl: Math.max(1, (gezeigt[id]?.anzahl ?? 0) + (schonVorhanden ? 0 : 1)),
+      zuletzt: routine.datum,
+    };
+  }
   const verlauf = {
     ...(zustand.verlauf ?? {}),
     [routine.slotKey]: {
       ...(zustand.verlauf?.[routine.slotKey] ?? {}),
-      [routine.datum]: ids,
+      [routine.datum]: neu,
     },
   };
-  const gezeigt = { ...(zustand.gezeigt ?? {}) };
-  for (const id of ids) {
-    gezeigt[id] = {
-      anzahl: (gezeigt[id]?.anzahl ?? 0) + 1,
-      zuletzt: routine.datum,
-    };
-  }
   return { ...zustand, verlauf, gezeigt };
 }

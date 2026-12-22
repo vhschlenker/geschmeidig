@@ -45,10 +45,8 @@ function routineFuerHeute() {
     salz: String(salzZaehler),
   });
   routineCache.set(cacheKey, routine);
-  if (salzZaehler === 0 && !zustand.verlauf?.[aktiverSlot]?.[datum]) {
-    zustand = routineRegistrieren(zustand, routine);
-    speichereZustand(zustand);
-  }
+  zustand = routineRegistrieren(zustand, routine);
+  speichereZustand(zustand);
   return routine;
 }
 

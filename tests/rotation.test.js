@@ -110,3 +110,30 @@ test('Registrieren erhöht Zähler und hält den Vortag vor', () => {
   assert.equal(zustand.gezeigt[ersteRotation.id].anzahl, 1);
   assert.equal(zustand.gezeigt[ersteRotation.id].zuletzt, '2026-03-02');
 });
+
+test('Zusatz-Impulse erscheinen nie zusätzlich in der Rotation', () => {
+  let zustand = { ...leererZustand };
+  const start = new Date('2026-03-01T12:00:00Z');
+  for (let tag = 0; tag < 60; tag++) {
+    const d = new Date(start);
+    d.setUTCDate(d.getUTCDate() + tag);
+    const datum = d.toISOString().slice(0, 10);
+    const routine = waehleRoutine(wissensbasis, 'tagsueber', datum, zustand);
+    const ids = new Set([...routine.basis, ...routine.rotation].map((u) => u.id));
+    for (const extra of routine.extras) {
+      assert.ok(!ids.has(extra.id), `${extra.id} am ${datum} doppelt angezeigt`);
+    }
+    zustand = routineRegistrieren(zustand, routine);
+  }
+});
+
+test('Erneutes Registrieren ersetzt den Tag ohne Doppelzählung', () => {
+  const u = (id) => wissensbasis.übungen.find((e) => e.id === id);
+  const routine = (ids) => ({ slotKey: 'morgens', datum: '2026-03-02', basis: ids.map(u), rotation: [] });
+  let zustand = routineRegistrieren(leererZustand, routine(['MOR-01', 'MOR-02']));
+  zustand = routineRegistrieren(zustand, routine(['MOR-01', 'MOR-03']));
+  assert.deepEqual(zustand.verlauf.morgens['2026-03-02'], ['MOR-01', 'MOR-03']);
+  assert.equal(zustand.gezeigt['MOR-01'].anzahl, 1);
+  assert.equal(zustand.gezeigt['MOR-02'], undefined);
+  assert.equal(zustand.gezeigt['MOR-03'].anzahl, 1);
+});
