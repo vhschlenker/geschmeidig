@@ -7,6 +7,27 @@ import { POSITION_LABEL, formatUhrzeit, humanisieren } from './labels.js';
 import { Player } from './player.js';
 import { erstelleSignalgeber } from './sound.js';
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function icon(pfade) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'player-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of pfade) {
+    const pfad = document.createElementNS(SVG_NS, 'path');
+    pfad.setAttribute('d', d);
+    svg.append(pfad);
+  }
+  return svg;
+}
+
+const ICON_VORHERIGER = ['M5 5h2v14H5z', 'M15 5v14L7 12z', 'M20 5v14l-8-7z'];
+const ICON_NAECHSTER = ['M4 5v14l8-7z', 'M9 5v14l8-7z', 'M17 5h2v14h-2z'];
+const ICON_PAUSE = ['M7 5h4v14H7z', 'M13 5h4v14h-4z'];
+const ICON_PLAY = ['M8 5v14l11-7z'];
+const ICON_STOP = ['M6 6h12v12H6z'];
+
 export function oeffnePlayer({
   uebungen,
   startIndex = 0,
@@ -38,7 +59,8 @@ export function oeffnePlayer({
     stummKnopf.textContent = stummAktiv ? '🔇 Stumm' : '🔊 Ton an';
   });
 
-  const stopKnopf = el('button', 'player-stop', '■ Stop');
+  const stopKnopf = el('button', 'player-stop');
+  stopKnopf.append(icon(ICON_STOP), el('span', undefined, 'Stop'));
   stopKnopf.type = 'button';
   optionen.append(stummKnopf, stopKnopf);
   kopf.append(zaehler, optionen);
@@ -58,9 +80,16 @@ export function oeffnePlayer({
   haupt.append(phaseText, nameText, timerText, balkenAussen, dauerText, hinweisText, anleitungText, atemText);
 
   const steuerung = el('div', 'player-steuerung');
-  const zurueckKnopf = el('button', 'player-knopf', '↺ Zurück');
-  const pauseKnopf = el('button', 'player-knopf player-pause', '⏸ Pause');
-  const weiterKnopf = el('button', 'player-knopf', 'Weiter ⏭');
+  const zurueckKnopf = el('button', 'player-knopf');
+  zurueckKnopf.append(icon(ICON_VORHERIGER), el('span', undefined, 'Zurück'));
+  zurueckKnopf.setAttribute('aria-label', 'Vorherige Übung');
+  const pauseKnopf = el('button', 'player-knopf player-pause');
+  const pauseIcon = el('span', 'player-pause-icon');
+  const pauseText = el('span');
+  pauseKnopf.append(pauseIcon, pauseText);
+  const weiterKnopf = el('button', 'player-knopf');
+  weiterKnopf.append(el('span', undefined, 'Weiter'), icon(ICON_NAECHSTER));
+  weiterKnopf.setAttribute('aria-label', 'Nächste Übung');
   for (const knopf of [zurueckKnopf, pauseKnopf, weiterKnopf]) knopf.type = 'button';
   steuerung.append(zurueckKnopf, pauseKnopf, weiterKnopf);
 
@@ -91,9 +120,8 @@ export function oeffnePlayer({
     const inUebergang = s.phase === 'uebergang';
     const angezeigt = inUebergang ? s.naechsteUebung : s.uebung;
 
-    zaehler.textContent = inUebergang
-      ? `Gleich Übung ${s.index + 2} von ${s.anzahl}`
-      : `Übung ${s.index + 1} von ${s.anzahl}`;
+    const positionsNummer = inUebergang ? s.index + 2 : s.index + 1;
+    zaehler.textContent = `Übung ${positionsNummer} / ${s.anzahl}`;
     phaseText.textContent =
       s.status === 'pausiert' ? 'Pausiert' : inUebergang ? 'Kurz durchatmen …' : '';
     nameText.textContent = inUebergang ? `Gleich: ${angezeigt.name}` : angezeigt.name;
@@ -108,7 +136,9 @@ export function oeffnePlayer({
       ? `Beim Einatmen: ${angezeigt.atemrhythmus.einatmen}. Beim Ausatmen: ${angezeigt.atemrhythmus.ausatmen}.`
       : '';
     atemText.style.display = angezeigt.atemrhythmus ? '' : 'none';
-    pauseKnopf.textContent = s.status === 'pausiert' ? '▶ Fortsetzen' : '⏸ Pause';
+    const pausiert = s.status === 'pausiert';
+    pauseText.textContent = pausiert ? 'Fortsetzen' : 'Pause';
+    pauseIcon.replaceChildren(icon(pausiert ? ICON_PLAY : ICON_PAUSE));
 
     const schluessel = `${s.index}:${s.phase}:${s.status}`;
     if (schluessel !== letzterAnsageSchluessel) {

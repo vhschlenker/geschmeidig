@@ -271,11 +271,11 @@ button.primary {
 }
 
 .player-kopf {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 3rem;
 }
 
 .player-zaehler {
@@ -286,8 +286,8 @@ button.primary {
 .player-optionen {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
 .player-option {
@@ -327,6 +327,7 @@ button.primary {
   font-size: clamp(1.7rem, 6vw, 2.6rem);
   margin: 0;
   line-height: 1.2;
+  min-height: 2.4em;
 }
 
 .player-timer {
@@ -378,16 +379,20 @@ button.primary {
 }
 
 .player-steuerung {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 0.6rem;
   padding-bottom: 1rem;
-  flex-wrap: wrap;
 }
 
 .player-knopf {
-  font-size: 1.1rem;
-  padding: 0.8rem 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 1.05rem;
+  padding: 0.8rem 0.6rem;
+  white-space: nowrap;
 }
 
 .player-pause {
@@ -428,4 +433,27 @@ button.primary {
 .ton-master {
   justify-self: start;
   margin-bottom: 0.4rem;
+}
+
+.player-icon {
+  width: 1.35em;
+  height: 1.35em;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.player-pause-icon {
+  display: inline-flex;
+}
+
+.player-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 380px) {
+  .player-knopf {
+    font-size: 0.95rem;
+  }
 }
