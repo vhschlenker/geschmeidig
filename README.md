@@ -46,9 +46,14 @@ Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
   Vollbild-Ansicht, die die Übungen nacheinander mit Countdown abspielt
   (Dauer aus dem `dauer`-Feld geschätzt), mit Pause, Stop, Zurück und
   Weiter, 5 Sekunden Übergang zwischen den Übungen sowie optionalen
-  Signaltönen (WebAudio) und Sprachansagen (SpeechSynthesis, Deutsch)
+  Signaltönen (WebAudio) und gekürzten Sprachansagen (SpeechSynthesis,
+  Deutsch; Name, Dauer und Kernaussagen bis zur Satzgrenze, siehe
+  `ansageTextFuer` in `src/sound.js`)
 - Ton-Einstellungen **vor dem Start**: Im Einstellungsbereich lassen sich
   die Signale einzeln schalten (Startton, Countdown-Piepser, Endsignal,
   Übungswechsel, Fertig-Melodie, Pause) sowie Sprachansagen; die Auswahl
-  wird gespeichert. Im Player gibt es zusätzlich einen Stumm-Schalter
+  wird gespeichert. Ein **Testton-Button** spielt eine Demo unabhängig von
+  den Einstellungen, um den Audio-Pfad des Geräts zu prüfen. Im Player gibt
+  es zusätzlich einen Stumm-Schalter. Hinweis für iOS: Der Hardware-
+  Stummschalter dämpft WebAudio-Töne, nicht aber Sprachansagen
 - Zustand (Ausschlüsse, Verlauf, Statistik) lokal im Browser (localStorage)
