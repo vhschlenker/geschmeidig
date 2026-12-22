@@ -424,3 +424,8 @@ button.primary {
 .player-stumm {
   font-size: 0.95rem;
 }
+
+.ton-master {
+  justify-self: start;
+  margin-bottom: 0.4rem;
+}

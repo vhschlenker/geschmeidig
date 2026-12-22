@@ -169,28 +169,59 @@ function renderEinstellungen() {
 
   const tonFieldset = el('fieldset', 'ton-einstellungen');
   tonFieldset.append(el('legend', undefined, 'Töne & Ansagen (vor dem Start)'));
-  for (const option of TON_OPTIONEN) {
-    const optionsLabel = el('label', 'ton-option');
-    const tonCheckbox = el('input');
-    tonCheckbox.type = 'checkbox';
-    tonCheckbox.checked = zustand.toene[option.key] !== false;
-    tonCheckbox.addEventListener('change', () => {
-      zustand.toene = { ...zustand.toene, [option.key]: tonCheckbox.checked };
-      speichereZustand(zustand);
-    });
-    optionsLabel.append(tonCheckbox, el('span', undefined, option.label));
-    tonFieldset.append(optionsLabel);
+
+  const tonCheckboxen = [];
+  const masterKnopf = el('button', 'sekundaer ton-master');
+  masterKnopf.type = 'button';
+  tonFieldset.append(masterKnopf);
+
+  function alleTonAn() {
+    return TON_OPTIONEN.every((o) => zustand.toene[o.key] !== false) && zustand.sprache;
   }
-  const spracheLabel = el('label', 'ton-option');
-  const spracheCheckbox = el('input');
-  spracheCheckbox.type = 'checkbox';
-  spracheCheckbox.checked = zustand.sprache;
-  spracheCheckbox.addEventListener('change', () => {
-    zustand.sprache = spracheCheckbox.checked;
+
+  function masterAktualisieren() {
+    masterKnopf.textContent = alleTonAn() ? '🔕 Alle aus' : '🔔 Alle an';
+  }
+
+  function tonOptionHinzufuegen(key, labelText) {
+    const optionsLabel = el('label', 'ton-option');
+    const checkbox = el('input');
+    checkbox.type = 'checkbox';
+    checkbox.addEventListener('change', () => {
+      if (key === 'sprache') {
+        zustand.sprache = checkbox.checked;
+      } else {
+        zustand.toene = { ...zustand.toene, [key]: checkbox.checked };
+      }
+      speichereZustand(zustand);
+      masterAktualisieren();
+    });
+    optionsLabel.append(checkbox, el('span', undefined, labelText));
+    tonFieldset.append(optionsLabel);
+    return checkbox;
+  }
+
+  masterKnopf.addEventListener('click', () => {
+    const zielWert = !alleTonAn();
+    zustand.toene = Object.fromEntries(TON_OPTIONEN.map((o) => [o.key, zielWert]));
+    zustand.sprache = zielWert;
+    for (const eintrag of tonCheckboxen) {
+      eintrag.checkbox.checked = zielWert;
+    }
     speichereZustand(zustand);
+    masterAktualisieren();
   });
-  spracheLabel.append(spracheCheckbox, el('span', undefined, 'Sprachansagen (Übungen vorlesen)'));
-  tonFieldset.append(spracheLabel);
+
+  for (const option of TON_OPTIONEN) {
+    const checkbox = tonOptionHinzufuegen(option.key, option.label);
+    checkbox.checked = zustand.toene[option.key] !== false;
+    tonCheckboxen.push({ checkbox, key: option.key });
+  }
+  const spracheCheckbox = tonOptionHinzufuegen('sprache', 'Sprachansagen (Übungen vorlesen)');
+  spracheCheckbox.checked = zustand.sprache;
+  tonCheckboxen.push({ checkbox: spracheCheckbox, key: 'sprache' });
+
+  masterAktualisieren();
   bereich.append(tonFieldset);
 }
 
