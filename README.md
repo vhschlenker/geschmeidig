@@ -1,0 +1,45 @@
+# Geschmeidig
+
+Web-App für kurze Mobilitätsroutinen im Büroalltag: Morgens, im Bett, tagsüber
+am Arbeitsplatz und abends – je Slot höchstens etwa 5 Minuten. Gebaut mit Vite
+(vanilla JavaScript), die Datenbasis liegt als YAML vor und wird beim Build
+validiert und nach JSON konvertiert.
+
+## Entwicklung
+
+```bash
+npm install
+npm run dev      # Daten konvertieren + Dev-Server
+npm test         # Unit-Tests der Rotationslogik
+npm run build    # Daten konvertieren + Produktions-Build nach dist/
+```
+
+## Datenpflege
+
+- `data/wissensbasis.yaml` ist die einzige inhaltliche Quelle (72 Übungen,
+  22 Quellen, Routinen-Logik, Sicherheitshinweise, Kernbotschaften).
+- `scripts/build-data.mjs` validiert beim Build: eindeutige IDs, bekannte
+  Quellen-Referenzen, bekannte Übungs-IDs in den Routinen und die Übungsanzahl.
+- Alle Anleitungs-, Hinweis- und Botschafter-Texte sind eigenständige
+  Formulierungen. Die genannten Quellen dienen nur als Nachweis; Bewegungen
+  selbst sind nicht schutzfähig. Eigene Grafiken verwenden.
+- `platzbedarf` nutzt nur die Werte aus `meta.platzbedarf_werte`. Übungen, die
+  ausschließlich `boden`/`bett` brauchen, erscheinen nie im Tagsüber-Slot.
+
+## Deployment (GitHub Pages)
+
+Der Workflow `.github/workflows/deploy.yml` baut bei jedem Push auf `main` und
+deployed nach GitHub Pages. Einmalig im Repository unter
+**Settings → Pages → Source** die Option **GitHub Actions** aktivieren.
+Die App liegt dann unter `https://<owner>.github.io/geschmeidig/` (der
+Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
+
+## Funktionsumfang (MVP)
+
+- Vier Modi: Morgens, Morgens im Bett, Tagsüber, Abends
+- Feste Basis plus rotierende Übungen, keine Wiederholung vom Vortag,
+  möglichst gleichmäßige Durchrotation des Pools
+- Theraband-Schalter (TAG-39 erst mit Band), Ausschluss einzelner Übungen
+- Anzeige mit Vorab-Hinweisen, Atem-Cues, Quellen je Übung,
+  Sicherheitssatz und Kernbotschaft des Tages
+- Zustand (Ausschlüsse, Verlauf, Statistik) lokal im Browser (localStorage)
