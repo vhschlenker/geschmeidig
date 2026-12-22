@@ -42,4 +42,9 @@ Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
 - Theraband-Schalter (TAG-39 erst mit Band), Ausschluss einzelner Übungen
 - Anzeige mit Vorab-Hinweisen, Atem-Cues, Quellen je Übung,
   Sicherheitssatz und Kernbotschaft des Tages
+- Übungs-Player: „Routine abspielen“ oder „Ab hier abspielen“ startet eine
+  Vollbild-Ansicht, die die Übungen nacheinander mit Countdown abspielt
+  (Dauer aus dem `dauer`-Feld geschätzt), mit Pause, Stop, Zurück und
+  Weiter, 5 Sekunden Übergang zwischen den Übungen sowie optionalen
+  Signaltönen (WebAudio) und Sprachansagen (SpeechSynthesis, Deutsch)
 - Zustand (Ausschlüsse, Verlauf, Statistik) lokal im Browser (localStorage)

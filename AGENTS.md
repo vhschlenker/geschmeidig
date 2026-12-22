@@ -39,8 +39,12 @@ npm run build:data # nur YAML validieren und nach JSON konvertieren
 
 - Sprache: Deutsch für UI-Texte, Commit-Messages und Dokumentation; in der
   App durchgehend Du-Form.
-- Reine Logik ohne DOMzugriff in `src/rotation.js`, damit sie in Node
-  testbar bleibt; Tests liegen in `tests/` und nutzen `node:test`.
+- Reine Logik ohne DOMzugriff in `src/rotation.js` und `src/player.js`,
+  damit sie in Node testbar bleibt; Tests liegen in `tests/` und nutzen
+  `node:test`. Der Player (`src/player.js`, `src/player-ui.js`,
+  `src/sound.js`) spielt Übungen mit Countdown ab; die Dauern schätzt er
+  aus dem Freitext-Feld `dauer` – Änderungen an der Schätzung gehören in
+  `dauerInSekunden` plus Test.
 - Zustand des Nutzers (Ausschlüsse, Verlauf, Statistik) nur im
   `localStorage`, kein Backend.
 - Keine neuen Abhängigkeiten ohne Rücksprache.
