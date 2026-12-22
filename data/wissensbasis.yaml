@@ -1,0 +1,1518 @@
+# ============================================================
+# BÜRO-MOBILITY WISSENSBASIS v3.0 — App-Ausgabe
+# Umfang: 72 Übungen (MOR-01..13, TAG-01..54, ABE-01..04, HIN-01),
+#         22 Quellen, Stand 2026-12-16.
+# Lizenz: Alle Anleitungs-, Hinweis- und Botschafter-Texte sind für
+#   diese App eigenständig formuliert. Bewegungen selbst sind nicht
+#   schutzfähig; die genannten Quellen dienen nur als Nachweis.
+# Datenpflege-Hinweise:
+#   platzbedarf nutzt ausschließlich das Vokabular aus meta.
+#   Übungen mit platzbedarf boden/bett erscheinen nie im Büro-Slot.
+# ============================================================
+
+meta:
+  version: "3.0"
+  slots: [morgens, tagsüber, abends]
+  max_minuten_pro_slot: 5
+  anzahl_uebungen: 72
+  equipment: keines (optional Stuhl, Tisch, Wand, Türrahmen; TAG-39 Theraband)
+  orte: [büro, homeoffice, ohne_stuhl, bett]
+  platzbedarf_werte: [am_arbeitsplatz, vorplatz, raum, boden, bett]
+
+sicherheit:
+  - "Dehne nur bis zu einem angenehmen Zug, niemals in den Schmerz hinein, und arbeite ohne Schwung oder Druck."
+  - "Atme bei allen Übungen gleichmäßig weiter und halte den Atem nicht an."
+  - "Sei morgens besonders sanft: Nach dem Aufstehen sind die Muskeln noch kalt und brauchen mehr Zeit."
+  - "Halte statische Dehnungen 20 bis 30 Sekunden ruhig aus, ohne zu wippen."
+  - "Übe gerade im Nackenbereich besonders behutsam und brich bei Schwindel oder Kribbeln sofort ab."
+  - "Klingt das Dehngefühl nach der Übung nicht kurz nach, lass das ärztlich oder physiotherapeutisch abklären."
+  - "Dehne nicht bei Schmerzen, die ins Bein ausstrahlen, oder bei Taubheitsgefühlen, und überdehne nichts."
+  - "Prüfe bei Übungen mit Stuhl oder Tisch den festen Stand und stelle die Rollen des Bürostuhls fest."
+  - "Lass folgende Warnsignale ärztlich abklären: ausstrahlende Schmerzen in Arm oder Bein, Taubheit, Kraftverlust, Nachtschmerz oder Beschwerden über vier Wochen."
+  - "Mach nur Übungen, die dir guttun; bei Schmerz lass die Übung weg und kläre die Ursache ärztlich ab."
+
+quellen:
+  tmz:
+    name: "Praxis Zimmermann Zug (med. Masseur EFA Tino Zimmermann): 5-Minuten-Morgenroutine, 6 Übungen"
+    url: https://tmz.ch/blog/5-minuten-stretching-morgen/
+  mdo:
+    name: "meindoktoronline (Dr. med. Kathrin Hamann, Fachärztin Innere/Allgemeinmedizin): Rückenschmerzen am Schreibtisch, 5 Übungen"
+    url: https://www.meindoktoronline.de/blog/rueckenuebungen-schreibtisch-buero
+  gymondo:
+    name: "Gymondo: Abend-Stretching-Routine, 6 Übungen"
+    url: https://blog.gymondo.com/post/abend-stretching-die-10-minuten-routine-die-deinen-korper-wirklich-erholt
+  dguv_v:
+    name: "DGUV top eins: 5 Übungen für Vielsitzer (11.02.2024)"
+    url: https://topeins.dguv.de/gesundheitsschutz/uebungen-vielsitzer-anleitung/
+  dguv_r:
+    name: "DGUV top eins: Rücken dehnen und stärken (04.10.2024)"
+    url: https://topeins.dguv.de/gesundheitsschutz/ruecken-dehnen-und-staerken/
+  aok:
+    name: "AOK Magazin: Rückenübungen fürs Büro (2020/2022, inkl. Studiendaten Kett & Sichting 2020, Bontrup et al. 2019, Ekelund et al. 2016)"
+    url: https://www.aok.de/pk/magazin/sport/rueckentraining/rueckenuebungen-fuers-buero-fit-und-schmerzfrei-am-arbeitsplatz/
+  tk:
+    name: "TK: Mobility Challenge für das Büro (02.09.2025, 6 Einheiten, Personal Trainer Jan Körber)"
+    url: https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/basics/mobility-challenge-fuer-das-buero-2031568
+  gesundheit_de:
+    name: "gesundheit.de: Bürogymnastik, 10 Übungen am Arbeitsplatz (Medizinredaktion, Stand 06.08.2025; nur teilweise extrahierbar, automatischer Zugriff blockiert)"
+    url: https://www.gesundheit.de/fitness/uebungen/galerie-buerogymnastik-id213570/
+  barmer:
+    name: "BARMER: Rückenübungen fürs Büro (Redaktion Medical Writer, Qualitätssicherung Dr. Thomas Schulz, Sportwissenschaftler)"
+    url: https://www.barmer.de/gesundheit-verstehen/koerper/ruecken/rueckenuebungen-buero-1055838
+  dak:
+    name: "DAK-Gesundheit FitnessPause: Übungen für den Rücken (BGM-Portal, Stand 25.08.2026)"
+    url: https://www.dak.de/arbeitgeber-portal/mitarbeitergesundheit/bgm-angebote-zum-mitmachen/fitnesspause-uebungen-fuer-den-ruecken_52966
+  bgw:
+    name: "BGW: Plakat 'Fit im Büro' (Bestell-Nr. PL3004, 02/2016), 5 Übungen"
+    url: https://www.bgw-online.de/resource/blob/50064/521bf7a94b7349778c644065843df294/bgw23-00-002-fit-im-buero-data.pdf
+  aug_dguv_or:
+    name: "DGUV Arbeit & Gesundheit: Oberen Rücken dehnen (2023, 4 Übungen)"
+    url: https://aug.dguv.de/gesundheitsschutz/uebungen/oberen-ruecken-dehnen/
+  aug_dguv_ls:
+    name: "DGUV Arbeit & Gesundheit: Rückenübungen nach langem Sitzen (2024, 3 Übungen)"
+    url: https://aug.dguv.de/gesundheitsschutz/uebungen/rueckenuebungen-langes-sitzen/
+  physio_grunow:
+    name: "Physiotherapie-Praxis Grunow: Übungen für den oberen Rücken (referenziert DEGAM-S3-Leitlinie Nackenschmerzen 2025, IQWiG, DGUV Information 215-410)"
+    url: https://www.physio-grunow.de/ratgeber/uebungen-oberer-ruecken/
+  deinruecken:
+    name: "Fit im Job – Ausgleichsübungen (Kampagne 'Denk an mich. Dein Rücken', Träger UK | BG | SVLFG | Knappschaft, deinruecken.de), 9 Übungen"
+    url: https://www.berufsgenossenschaft.de/medien/inhalt/praevention/kampagnen/praev_kampagnen/dein_ruecken/ausgleichsuebungen.pdf
+  bghw:
+    name: "BGHW: 'Fit im Büro' – Übungsprogramm für Beschäftigte an Büroarbeitsplätzen (© 2012, Bestell-Nr. B 8 (K)), 17 Übungskarten"
+    url: https://www.bghw-medienshop.de/fileadmin/user_upload/BGHW_Medienshop/Website/Medien-Dateien/B/B_8-K.pdf
+  aok_bett:
+    name: "AOK Magazin: Rückendehnübungen im Bett (12.12.2024, fachgeprüft; 6 Übungen; Studienreferenzen u. a. Turci et al. RCT, Gou et al. Meta-Analyse, Shamsi et al. RCT)"
+    url: https://www.aok.de/pk/magazin/sport/rueckentraining/rueckendehnuebungen-im-bett/
+  aok_tief:
+    name: "AOK Magazin: Rückenmuskeln aufbauen - Tiefenmuskulatur stärken (30.12.2025, fachgeprüft; Pilates-Übungen, Studienlage zu Pilates/Widerstandstraining)"
+    url: https://www.aok.de/pk/magazin/sport/rueckentraining/rueckenmuskeln-aufbauen-tiefenmuskulatur-staerken/
+  tk_8min:
+    name: "TK: 8-Minuten-Workout fürs Büro mit Fabian Hambüchen (02.09.2025, 8 Übungen, je 5 Wiederholungen)"
+    url: https://www.tk.de/techniker/gesundheit-foerdern/stress-entspannung/balance-im-job/8-minuten-workout-fuers-buero-2009264
+  tk_bs:
+    name: "TK: Bildschirmarbeit - So lösen Sie Verspannungen (02.09.2025, Dipl.-Sportwissenschaftler Joachim Fuchshuber, 4 Übungen)"
+    url: https://www.tk.de/techniker/gesundheit-foerdern/stress-entspannung/balance-im-job/bildschirmarbeit--verspannungen-loesen-2009256
+  tk_sg:
+    name: "TK: Übungen für das Schultergelenk (27.02.2025, 2 Dehnübungen)"
+    url: https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/training/schultergelenk-2004722
+  tk_dn:
+    name: "TK: Dehnung der Brust-, Nacken- und Rückenmuskulatur (26.02.2025, 4 Dehnübungen mit Warnhinweisen)"
+    url: https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/training/dehnung-brust-nacken-rueckenmuskulatur-2004916
+
+# ------------------------------------------------------------
+# ÜBUNGEN (72 Einträge: MOR-01..13, TAG-01..54, ABE-01..04, HIN-01)
+# Alle Anleitungen sind eigenständige Formulierungen.
+# ------------------------------------------------------------
+übungen:
+  # ===== MORGEN-POOL =====
+  - id: MOR-01
+    name: Katze-Kuh
+    slots: [morgens, abends]
+    position: vierfüssler
+    typ: mobilisation
+    dauer: "60s, 8-10 langsame Wdh."
+    atemrhythmus:
+      einatmen: "Rücken Richtung Boden durchhängen lassen (Kuh)"
+      ausatmen: "Rücken nach oben runden, Kinn zur Brust (Katze)"
+    anleitung: >-
+      Geh in den Vierfüßlerstand. Lass den Rücken beim Einatmen langsam
+      Richtung Boden durchhängen und schau nach vorn. Beim Ausatmen
+      rundest du den Rücken nach oben, das Kinn wandert zur Brust.
+      Wechsle langsam und fließend zwischen beiden Positionen.
+      Variante im Bett: Übe den Vierfüßlerstand auf der Matratze,
+      halte jede Position 5-10 Sekunden und wiederhole 15-20 Mal.
+    koerperregion: [wirbelsaeule_gesamt, lws, bws, nacken]
+    beschwerde_filter: [ruecken, morgendliche_steifigkeit]
+    platzbedarf: [boden, bett]
+    ziel: [wirbelsäule_gesamt, rückenstrecker]
+    verifikationsgrad: 2
+    quelle: [tmz, aok_bett]
+  - id: MOR-02
+    name: Schulterkreisen und Armöffner
+    slots: [morgens, tagsüber, abends]
+    position: sitzen_oder_stehen
+    typ: mobilisation
+    dauer: "45s; 5 Kreise je Richtung, dann 3x Armöffner je 5s halten"
+    anleitung: >-
+      Kreise die Schultern langsam nach vorn, hoch, hinten und unten,
+      dann in die Gegenrichtung. Mach die Kreise groß und bewusst, bei
+      Bedarf mit Versatz. Streck danach die Arme seitlich aus, öffne sie
+      nach hinten, zieh die Schulterblätter zusammen und halte etwa
+      5 Sekunden.
+    koerperregion: [schulter, nacken, brust]
+    beschwerde_filter: [schulter_nacken_verspannung, rundruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [schulter_nacken, brustmuskulatur]
+    verifikationsgrad: 7
+    quelle: [tmz, tk, barmer, bgw, deinruecken, bghw, tk_8min]
+  - id: MOR-03
+    name: Nacken-Seitdehnung
+    slots: [morgens, tagsüber, abends]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "je Seite 20-30s"
+    anleitung: >-
+      Richte die Wirbelsäule auf, als würdest du mit dem Scheitel nach
+      oben wachsen. Senk die Schultern Richtung Boden und zieh das Kinn
+      leicht ein. Neig den Kopf ohne Drehung zur Seite, das Ohr zeigt
+      zur Schulter. Leg die Hand locker auf den Kopf (nicht ziehen) und
+      streck den Arm der Gegenseite zum Boden. Atme gleichmäßig, dann
+      Seitenwechsel.
+    koerperregion: [nacken, schulter]
+    beschwerde_filter: [nackenschmerzen, kopfschmerzen, verspannung]
+    platzbedarf: [am_arbeitsplatz, boden]
+    hinweis_vorher: "Besonders behutsam üben und bei Schwindel oder Kribbeln abbrechen."
+    ziel: [trapezius, levator_scapulae]
+    verifikationsgrad: 10
+    quelle: [tmz, dguv_v, mdo, gymondo, barmer, aug_dguv_or, deinruecken,
+             bghw, tk_bs, tk_dn]
+  - id: MOR-04
+    name: Nackendehnung Kinn zur Brust
+    slots: [morgens, tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "15-20s, 3 Wdh."
+    anleitung: >-
+      Zieh das Kinn Richtung Brust und halt die Schultern unten.
+      Verschränk die Hände hinter dem Kopf und zieh den Kopf leicht nach
+      vorn und oben – in Verlängerung der Halswirbelsäule, nicht Richtung
+      Boden. Drück den Kopf anschließend gegen die Hände zurück in die
+      aufrechte Position.
+    koerperregion: [nacken]
+    beschwerde_filter: [nackenschmerzen, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Nur leicht ziehen und ausschließlich in Verlängerung der HWS; bei Schwindel, Schmerz oder Taubheit abbrechen."
+    ziel: [hinterer_nacken]
+    verifikationsgrad: 3
+    quelle: [gesundheit_de, bghw, tk_dn]
+  - id: MOR-05
+    name: Liegender Twist
+    slots: [morgens, abends]
+    position: liegen
+    typ: dehnung_statisch
+    dauer: "je Seite 20-30s"
+    anleitung: >-
+      Leg dich auf den Rücken, zieh die Knie zur Brust und leg beide
+      langsam zur Seite ab. Die Arme liegen seitlich, die
+      gegenüberliegende Schulter bleibt am Boden. Variante im Bett
+      (Bein zur Seite kippen): Stell das rechte Bein auf, fass mit der
+      linken Hand das rechte Knie und zieh es über das linke Bein
+      Richtung Matratze, der rechte Arm bleibt ausgestreckt liegen.
+    koerperregion: [lws, hüfte, rumpf]
+    beschwerde_filter: [ruecken, kreuzschmerzen]
+    platzbedarf: [boden, bett]
+    ziel: [lendenwirbelsäule, hüftrotatoren]
+    verifikationsgrad: 3
+    quelle: [tmz, gymondo, aok_bett]
+  - id: MOR-06
+    name: Hüftbeuger-Dehnung im Ausfallschritt
+    slots: [morgens, tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "je Seite 20-30s, 3 Wdh."
+    anleitung: >-
+      Mach einen großen Schritt nach vorn. Das hintere Bein bleibt
+      gestreckt oder das Knie liegt am Boden. Spann das Gesäß an und
+      schieb das Becken aktiv nach vorn. Das vordere Knie steht über dem
+      Fußgelenk, bei Bedarf halt dich am Tisch fest. Spür die Dehnung im
+      vorderen Hüftbeuger.
+    koerperregion: [hüfte, lws]
+    beschwerde_filter: [ruecken, hüftbeugerverkürzung]
+    platzbedarf: [vorplatz, raum]
+    ziel: [iliopsoas]
+    verifikationsgrad: 5
+    quelle: [tmz, mdo, tk, gesundheit_de, bghw]
+    hinweis: "Der Hüftbeuger verkürzt durch langes Sitzen schnell – deshalb eine der wichtigsten Übungen für Vielsitzer."
+  - id: MOR-07
+    name: Schulterblatt-Öffner an der Wand
+    slots: [morgens]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "30s halten"
+    anleitung: >-
+      Leg die Hände auf Schulterhöhe an die Wand und lass den Körper nach
+      unten sinken, bis die Arme fast gestreckt sind und du die Dehnung
+      in Schulterblättern und oberem Rücken spürst. Der Kopf hängt
+      zwischen den Armen, der Blick geht nach unten.
+    koerperregion: [schulterblätter, oberer_rücken, brust]
+    beschwerde_filter: [verspannung, rundruecken]
+    platzbedarf: [vorplatz]
+    ziel: [schulterblätter, latissimus, oberer_rücken]
+    verifikationsgrad: 1
+    quelle: [tmz]
+  - id: MOR-08
+    name: Faden einfädeln im Vierfüßlerstand
+    slots: [morgens, abends]
+    position: vierfüssler
+    typ: mobilisation
+    dauer: "8 Wdh. je Seite, langsam"
+    anleitung: >-
+      Schieb den rechten Arm unter dem linken zur Seite durch, bis die
+      rechte Schulter Richtung Boden sinkt; der Blick folgt. Hol den Arm
+      zurück und öffne weit zur Decke. Das Becken bleibt über den Knien.
+    koerperregion: [bws, schulterblätter]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [boden]
+    ziel: [brustwirbelsäule, schulterblätter]
+    verifikationsgrad: 1
+    quelle: [physio_grunow]
+  - id: MOR-09
+    name: Drehung in Seitenlage
+    slots: [morgens, abends]
+    position: liegen
+    typ: mobilisation
+    dauer: "8-10 Wdh. je Seite, langsam"
+    anleitung: >-
+      Leg dich auf die Seite, Hüfte und Knie sind rechtwinklig gebeugt,
+      die Arme liegen aufeinander vor der Brust. Führ den oberen Arm in
+      einem Bogen nach oben und hinten, bis er Richtung Boden sinkt; der
+      Blick folgt der Hand. Die Knie bleiben aufeinander (bei Bedarf ein
+      Kissen dazwischen).
+    koerperregion: [bws, rumpf]
+    beschwerde_filter: [ruecken, steifigkeit]
+    platzbedarf: [boden, bett]
+    ziel: [brustwirbelsäule, rumpfrotation]
+    verifikationsgrad: 1
+    quelle: [physio_grunow]
+  - id: MOR-10
+    name: Wand-W (Arme hochschieben)
+    slots: [morgens]
+    position: stehen
+    typ: mobilisation
+    dauer: "8-10 Wdh."
+    anleitung: >-
+      Stell dich mit dem Rücken an die Wand: Hinterkopf, Schulterblätter
+      und Gesäß berühren sie. Die Arme bilden an der Wand ein W. Schieb
+      die Arme entlang der Wand nach oben, ohne ins Hohlkreuz zu fallen;
+      die Unterarme bleiben an der Wand. Komm langsam zurück in die
+      W-Stellung.
+    koerperregion: [schulterblätter, bws, haltung]
+    beschwerde_filter: [rundruecken, schulter_vorfall]
+    platzbedarf: [vorplatz]
+    ziel: [schulterblätter, brustwirbelsäule, haltung]
+    verifikationsgrad: 1
+    quelle: [physio_grunow]
+  - id: MOR-11
+    name: Brücke (Gesäß anheben, auch im Bett)
+    slots: [morgens, abends]
+    position: liegen
+    typ: kraeftigung
+    dauer: "30s halten, 3-5 Wdh."
+    anleitung: >-
+      Leg dich auf den Rücken, stell die Beine hüftbreit auf, die Füße
+      bleiben flach. Hebe das Becken, bis Oberschenkel, Po und Rücken
+      eine Linie bilden – Wirbel für Wirbel anheben und wieder ablegen.
+      Optional: Ein Kissen unter den Rücken schieben und 30 Sekunden
+      halten.
+    koerperregion: [gesäß, hintere_kette, rumpf]
+    beschwerde_filter: [ruecken, haltungsschwaeche]
+    platzbedarf: [boden, bett]
+    ziel: [gesäßmuskulatur, hintere_kette, tiefenmuskulatur]
+    verifikationsgrad: 2
+    quelle: [aok_bett, aok_tief]
+  - id: MOR-12
+    name: Roll Up (Pilates)
+    slots: [abends]
+    position: liegen
+    typ: kraeftigung
+    dauer: "3-5 langsame Wdh."
+    atemrhythmus:
+      einatmen: "Arme nach hinten über die Ohren führen"
+      ausatmen: "Arme senkrecht heben, Kinn zur Brust, Körper aufrollen"
+    anleitung: >-
+      Aus der Rückenlage mit gestreckten Beinen: Führ die Arme beim
+      Einatmen nach hinten über die Ohren. Beim Ausatmen hebst du die
+      Arme senkrecht, ziehst das Kinn zur Brust und rollst den Körper
+      sanft in den Sitz auf; die Arme strecken Richtung Beine. Roll mit
+      gestreckten Armen wieder ab.
+    koerperregion: [rumpf, lws, bauch]
+    beschwerde_filter: [ruecken, haltungsschwaeche]
+    platzbedarf: [boden]
+    hinweis_vorher: "Anspruchsvoll: Kläre nach AOK-Empfehlung vorher ärztlich, ob die Übung zu deinem Beschwerdebild passt."
+    ziel: [tiefenmuskulatur, bauchmuskulatur, wirbelsäulenkontrolle]
+    verifikationsgrad: 1
+    quelle: [aok_tief]
+  - id: MOR-13
+    name: Bein anheben (Pilates, liegend)
+    slots: [morgens, abends]
+    position: liegen
+    typ: kraeftigung
+    dauer: "8-12 Wdh. je Bein"
+    anleitung: >-
+      Aus der Rückenlage mit ausgestreckten Beinen: Hebe das rechte Bein
+      mit gestrecktem Knie so weit wie möglich an und senke es langsam
+      und kontrolliert wieder ab, dann die linke Seite. Spann dabei die
+      Bauchmuskeln an.
+    koerperregion: [bauch, hüfte, rumpf]
+    beschwerde_filter: [ruecken, haltungsschwaeche]
+    platzbedarf: [boden, bett]
+    ziel: [tiefenmuskulatur, bauchmuskulatur, hüftbeuger]
+    verifikationsgrad: 1
+    quelle: [aok_tief]
+  # ===== TAGSÜBER-POOL (Büro / Homeoffice) =====
+  - id: TAG-01
+    name: Beckenkippen im Sitzen
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "30-45s, 10-15 langsame Wdh."
+    anleitung: >-
+      Setz dich stabil auf die vordere Stuhlkante, die ganzen Fußsohlen
+      am Boden, die Hände auf den Oberschenkeln. Kippe das Becken über
+      die Sitzbeinhöcker nach vorn und hinten, sodass der Rücken
+      abwechselnd rund und gerade wird. Zur Kontrolle leg eine Hand auf
+      den Unterbauch und eine auf die Lendenwirbelsäule.
+    koerperregion: [lws, hüfte, rumpf]
+    beschwerde_filter: [ruecken, kreuzschmerzen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [lendenwirbelsäule, lendenmuskulatur]
+    verifikationsgrad: 4
+    quelle: [dguv_r, tk, bghw, tk_bs]
+  - id: TAG-02
+    name: Augen-Entspannung
+    slots: [tagsüber]
+    position: sitzen
+    typ: augen
+    dauer: "30-60s"
+    anleitung: >-
+      Roll die Augen 10-mal im Uhrzeigersinn und 10-mal dagegen. Schau
+      danach 30 Sekunden bewusst abwechselnd nach oben/unten und
+      links/rechts, der Kopf bleibt still. Blinzle zusätzlich bewusst
+      und such mit den Blicken ein entferntes Objekt ab.
+    koerperregion: [augen]
+    beschwerde_filter: [augenbrennen, bildschirmermüdung, kopfschmerzen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [augenmuskeln, ziliarmuskel]
+    verifikationsgrad: 2
+    quelle: [dguv_v, bghw]
+  - id: TAG-03
+    name: Schulterbrücke im Sitzen
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10 Wdh."
+    anleitung: >-
+      Zieh die Schultern bis zu den Ohren hoch, lass bewusst los und zieh
+      die Schulterblätter nach hinten unten. Das löst Verspannungen im
+      oberen Trapezius.
+    koerperregion: [schulter, nacken]
+    beschwerde_filter: [schulter_nacken_verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [oberer_trapezius]
+    verifikationsgrad: 1
+    quelle: [mdo]
+    hinweis: "Verwandte Kräftigungsübungen: TAG-33, TAG-36."
+  - id: TAG-04
+    name: Trizeps-/Oberkörper-Dehnung
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "20s, 3x im Wechsel"
+    anleitung: >-
+      Stell dich vor den Schreibtisch. Winkel den rechten Arm hinter dem
+      Kopf an und zieh mit der linken Hand den Ellenbogen nach links;
+      neig den Oberkörper leicht in dieselbe Richtung. Rücken gerade,
+      20 Sekunden halten, Seite wechseln.
+    koerperregion: [oberer_rücken, schulter, rumpf_seitlich]
+    beschwerde_filter: [verspannung, schulter]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [trizeps, latissimus, rumpf_seitlich]
+    verifikationsgrad: 1
+    quelle: [dguv_v]
+    hinweis: "Variante mit anderer Armführung: TAG-27."
+  - id: TAG-05
+    name: Brustöffner, Hände hinter dem Rücken
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_dynamisch
+    dauer: "30s, 5 Wdh."
+    anleitung: >-
+      Verschränk die Hände hinter dem Rücken und beweg die Arme
+      30 Sekunden bewusst auf und ab. Oberkörper und Kopf bleiben
+      aufrecht, die Schulterblätter drückst du zusammen, das Kinn ist
+      leicht eingezogen, die Atmung läuft ruhig weiter. Variante: Arme
+      auf Schulterhöhe, Ellenbogen leicht gebeugt nach hinten ziehen,
+      Daumen nach hinten drehen, Schultern unten lassen.
+    koerperregion: [brust, schulter_vorderseite]
+    beschwerde_filter: [rundruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [brustmuskulatur, schulter_vorderseite]
+    verifikationsgrad: 3
+    quelle: [dguv_v, aok, deinruecken]
+    hinweis: "Verwandte Übungen: TAG-29 (Schwimmen), TAG-19."
+  - id: TAG-06
+    name: Brustöffner im Türrahmen / an der Wand
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "20s je Seite, 3 Wdh."
+    anleitung: >-
+      Stell dich in den Türrahmen, leg beide Unterarme im
+      90-Grad-Winkel an den Rahmen und mach einen Schritt nach vorn.
+      Spür die Dehnung in Brust und vorderer Schulter, ohne zu wippen.
+      Varianten: nur ein Unterarm auf Schulterhöhe und den Oberkörper
+      dosiert wegdrehen; oder beide Arme hoch erhoben abstützen und den
+      Brustkorb durch den Rahmen schieben.
+    koerperregion: [brust, schulter_vorderseite]
+    beschwerde_filter: [rundruecken, verspannung, schulter]
+    platzbedarf: [vorplatz]
+    hinweis_vorher: "Nicht wippen; kein Schmerz an der Schulterrückseite; den Schultergürtel nicht hochziehen."
+    ziel: [brustmuskulatur, schulter_vorderseite]
+    verifikationsgrad: 8
+    quelle: [mdo, aug_dguv_or, aug_dguv_ls, physio_grunow, tk, bghw, tk_sg, tk_dn]
+  - id: TAG-07
+    name: Sitzende Wirbelsäulendrehung
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "15-30s je Seite"
+    anleitung: >-
+      Sitz aufrecht, leg eine Hand auf die gegenüberliegende Knielehne
+      und dreh dich behutsam zur Seite; der Blick geht mit, Hüfte und
+      Becken bleiben stabil. Langsam zurückkommen und die Seite
+      wechseln. Variante im Stehen: Hände auf die Schultern, bei
+      geradem Rücken den Oberkörper nach rechts und links drehen, das
+      Becken zeigt nach vorn.
+    koerperregion: [bws, lws, rumpf]
+    beschwerde_filter: [ruecken, steifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [brustwirbelsäule, lendenwirbelsäule]
+    verifikationsgrad: 4
+    quelle: [mdo, tk, aok, deinruecken]
+  - id: TAG-08
+    name: Rückendehnung am Tisch / Stuhl (Aushängen)
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "15-30s, 2-4 Wdh."
+    anleitung: >-
+      Leg die Arme auf die Tischplatte. Variante: Fass mit den Händen
+      die Stuhllehne hinter dem Kopf und lass den Oberkörper nach vorn
+      hängen. Die Hände bleiben fixiert, Ellenbogen gestreckt,
+      Handgelenke gerade, der Kopf hängt zwischen den Armen. Rutsch mit
+      dem Stuhl nach hinten bzw. häng tiefer, spür die Dehnung im
+      Rücken, ohne zu wippen.
+    koerperregion: [oberer_rücken, latissimus, schulterblätter]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhl auf festen Stand prüfen und Rollen fixieren."
+    ziel: [latissimus, schulterblätter, lendenwirbelsäule]
+    verifikationsgrad: 4
+    quelle: [dguv_r, tk, aug_dguv_ls, tk_sg]
+  - id: TAG-09
+    name: Bein überschlagen, Knie ziehen
+    slots: [tagsüber]
+    position: sitzen
+    typ: dehnung_statisch
+    dauer: "30s je Seite, 3x im Wechsel"
+    anleitung: >-
+      Schlag das rechte Bein über das linke, zieh das linke Knie mit den
+      Händen zu dir und dreh die rechte Schulter behutsam nach hinten,
+      bis du die Dehnung in Oberschenkel und Rücken spürst.
+    koerperregion: [gesäß, unterer_rücken, hüfte]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [gesäß, unterer_rücken]
+    verifikationsgrad: 1
+    quelle: [dguv_v]
+  - id: TAG-10
+    name: Hüftschwingen an der Stuhllehne
+    slots: [tagsüber]
+    position: stehen
+    typ: mobilisation
+    dauer: "30-40 Schwünge je Bein"
+    anleitung: >-
+      Stütz dich an der Stuhllehne ab und schwing ein Bein locker nach
+      vorn und hinten. Die Hüfte bleibt gerade, fall nicht ins
+      Hohlkreuz. Danach das andere Bein.
+    koerperregion: [hüfte, beine]
+    beschwerde_filter: [hüftsteifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhl auf festen Stand prüfen und Rollen fixieren."
+    ziel: [hüfte]
+    verifikationsgrad: 1
+    quelle: [dguv_r]
+  - id: TAG-11
+    name: Beckenkreisen im Stehen
+    slots: [morgens, tagsüber]
+    position: stehen
+    typ: mobilisation
+    dauer: "10-15 Wdh."
+    anleitung: >-
+      Steh hüftbreit mit leicht gebeugten Knien und beweg das Becken
+      langsam von links nach rechts oder lass es kreisen. Der
+      Oberkörper bleibt ruhig.
+    koerperregion: [lws, hüfte]
+    beschwerde_filter: [ruecken, kreuzschmerzen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [lendenwirbelsäule, hüfte]
+    verifikationsgrad: 1
+    quelle: [dguv_r]
+  - id: TAG-12
+    name: Nacken- und Kopf-Mobilisation (Kopfdreher)
+    slots: [morgens, tagsüber]
+    position: sitzen_oder_stehen
+    typ: mobilisation
+    dauer: "5 Wdh., langsam"
+    atemrhythmus:
+      einatmen: "Kopf zur Seite drehen und Kinn anheben"
+      ausatmen: "Kopf geradeaus nach vorn beugen"
+    anleitung: >-
+      Dreh den Kopf langsam nach rechts und heb das Kinn an, beug ihn
+      dann geradeaus nach vorn; danach nach links drehen und Kinn
+      anheben. Alles langsam und ohne ruckartige Wechsel, die Schultern
+      hängen locker. Den Kopf gerade halten und nicht in den Nacken
+      überstrecken.
+    koerperregion: [nacken, hws]
+    beschwerde_filter: [nackenschmerzen, steifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Alle Kopfbewegungen langsam ausführen; bei Schwindel oder Schmerz die Übung auslassen."
+    ziel: [nacken, halswirbelsäule]
+    verifikationsgrad: 6
+    quelle: [mdo, tk, barmer, bgw, bghw, tk_8min]
+  - id: TAG-13
+    name: Venenübung Wadenmuskelpumpe
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: kraeftigung
+    dauer: "10 Wdh., 3 Durchgänge (ca. 30-45s)"
+    anleitung: >-
+      Steh hüftbreit (bei Bedarf am Tisch festhalten), heb beide Fersen
+      vom Boden und senk sie wieder, ohne ganz abzulegen. Variante im
+      Sitzen: Fersen abwechselnd heben und senken, die Fußspitzen
+      bleiben am Boden; danach auf der Stelle gehen; dann ein Bein
+      strecken, die Fußspitze anziehen und den Oberkörper nach vorn
+      neigen – das dehnt Wade und hinteren Oberschenkel. Die Übung
+      aktiviert die Wadenmuskelpumpe für den Blutrückfluss aus den
+      Beinen.
+    koerperregion: [waden, venen, beine]
+    beschwerde_filter: [schwere_beine, venen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [waden, venen]
+    verifikationsgrad: 3
+    quelle: [gesundheit_de, bghw, tk_8min]
+  - id: TAG-14
+    name: Wandpressen (isometrisch)
+    slots: [tagsüber]
+    position: stehen
+    typ: kraeftigung
+    dauer: "30s pressen, 3-4x"
+    anleitung: >-
+      Stell dich mit dem Rücken an eine freie Wand und press den ganzen
+      Körper etwa 30 Sekunden dagegen. Spann Rücken- und
+      Bauchmuskulatur an, halt die Schultern gerade und straff. Kurz
+      lösen und wiederholen.
+    koerperregion: [rücken_gesamt, bauch, schultern]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [vorplatz]
+    ziel: [rückenmuskulatur, bauchmuskulatur, schultern]
+    verifikationsgrad: 1
+    quelle: [aok]
+  - id: TAG-15
+    name: Stolze Brust (isometrisches Handpressen)
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: kraeftigung
+    dauer: "15-20s pressen, 3x"
+    anleitung: >-
+      Stell oder setz dich aufrecht hin und press die Handflächen vor
+      der Brust fest zusammen. Halt die Spannung 15-20 Sekunden, dann
+      lösen. Variante: Dabei das Kinn nach hinten schieben (Doppelkinn)
+      für die HWS-Haltung.
+    koerperregion: [brust, arme, hws]
+    beschwerde_filter: [rundruecken, vorhaltekopf]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [brustmuskulatur, arme]
+    verifikationsgrad: 2
+    quelle: [aok, deinruecken]
+    hinweis: "Variante mit Zug statt Druck: TAG-36."
+  - id: TAG-16
+    name: Federnde Arme
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_dynamisch
+    dauer: "15s, 2-3x"
+    anleitung: >-
+      Steh schulterbreit, streck die Arme seitlich aus, die Handflächen
+      zeigen zur Decke. Öffne den Brustkorb und schwing die Arme in
+      kleinen federnden Bewegungen hoch und runter. Kurz lockern,
+      wiederholen.
+    koerperregion: [schultern, brust, brustkorb]
+    beschwerde_filter: [verspannung, rundruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [schultern, brustkorb]
+    verifikationsgrad: 1
+    quelle: [aok]
+  - id: TAG-17
+    name: Körperstrecker (seitliche Streckung)
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "10s je Seite, 3x"
+    anleitung: >-
+      Steh hüftbreit, stell den rechten Fuß hinten auf die Zehenspitzen.
+      Streck den rechten Arm nach unten und den linken nach oben
+      (Handflächen Richtung Boden/Decke) und zieh beide Arme
+      auseinander. Ruhig weiteratmen, Seite wechseln. Variante: Beide
+      Arme im Wechsel kraftvoll nach oben strecken.
+    koerperregion: [rumpf_seitlich, schultern]
+    beschwerde_filter: [verspannung, seitliche_verkürzung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [seitliche_rumpfmuskulatur]
+    verifikationsgrad: 2
+    quelle: [aok, deinruecken]
+  - id: TAG-18
+    name: Lockere Hüfte (seitliche Rumpfdehnung über Kopf)
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "10-30s je Seite, 3x"
+    anleitung: >-
+      Heb den rechten Arm über den Kopf, fass mit der linken Hand das
+      rechte Handgelenk und zieh den rechten Arm nach oben, während du
+      den Oberkörper nach links beugst. Blick nach vorn, die Dehnung in
+      der seitlichen Rumpfmuskulatur halten. Die Hüfte macht keine
+      Ausweichbewegung.
+    koerperregion: [rumpf_seitlich, latissimus]
+    beschwerde_filter: [verspannung, seitliche_verkürzung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [seitliche_rumpfmuskulatur, latissimus]
+    verifikationsgrad: 2
+    quelle: [aok, dak]
+  - id: TAG-19
+    name: Seitliches Wanddrücken
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "10-20s je Seite"
+    anleitung: >-
+      Stell dich mit der rechten Schulter zur Wand in Schrittstellung.
+      Streck den rechten Arm an der Wand entlang nach hinten und drück
+      die Handfläche leicht unterhalb der Schulter gegen die Wand.
+      Bewusst atmen, Seite wechseln.
+    koerperregion: [brust, schulter_vorderseite]
+    beschwerde_filter: [rundruecken, verspannung]
+    platzbedarf: [vorplatz]
+    ziel: [brustmuskulatur, schulter_vorderseite]
+    verifikationsgrad: 1
+    quelle: [aok]
+  - id: TAG-20
+    name: Schräglage Knie-Ellbogen
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10 Wdh. im Wechsel"
+    anleitung: >-
+      Sitz aufrecht auf dem vorderen Teil eines stabilen Stuhls ohne
+      Rollen, die Füße locker am Boden. Zieh abwechselnd ein Knie hoch
+      und beweg den gegenüberliegenden Ellenbogen langsam Richtung Knie.
+      Ruhig atmen, der Rücken bleibt möglichst gerade.
+    koerperregion: [bauch, schräge_rumpfmuskulatur]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhl ohne Rollen verwenden, auf festen Stand achten."
+    ziel: [bauchmuskulatur, schräge_rumpfmuskulatur]
+    verifikationsgrad: 1
+    quelle: [aok]
+  - id: TAG-21
+    name: Hüftrotation im Stehen
+    slots: [tagsüber]
+    position: stehen
+    typ: mobilisation
+    dauer: "5-8 Rotationen je Bein"
+    anleitung: >-
+      Steh schulterbreit und halt dich bei Bedarf mit einer Hand am
+      Tisch oder Stuhl fest. Zieh ein Knie nach oben und rotier es
+      langsam nach außen; die Hüfte bleibt gerade und weicht nicht
+      seitlich aus. Üb in der Endposition leichten Druck mit der Hand
+      nach außen aus, komm langsam zurück und wechsel das Bein.
+    koerperregion: [hüfte]
+    beschwerde_filter: [hüftsteifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [hüftrotatoren]
+    verifikationsgrad: 1
+    quelle: [tk]
+  - id: TAG-22
+    name: Brücke am Tisch (umgekehrter Liegestütz)
+    slots: [tagsüber]
+    position: stehen
+    typ: kraeftigung
+    dauer: "10-20s, 2-3x"
+    anleitung: >-
+      Stell dich mit dem Rücken zum Tisch oder Stuhl und stütz die Hände
+      ab. Stell die Füße etwas nach vorn und drück den ganzen Körper
+      nach oben, bis er einen Halbkreis bildet. Zieh die Schulterblätter
+      zusammen und öffne den Oberkörper. Auf sicheren Halt achten.
+    koerperregion: [schultern, trizeps, rumpf]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Vorher prüfen, ob Tisch oder Stuhl wirklich sicher halten."
+    ziel: [schultern, trizeps, rumpf]
+    verifikationsgrad: 1
+    quelle: [tk]
+  - id: TAG-23
+    name: Tiefe Hocke (Deep Squat)
+    slots: [tagsüber]
+    position: stehen
+    typ: mobilisation
+    dauer: "20-30s halten"
+    anleitung: >-
+      Steh schulterbreit und geh in die tiefe Hocke. Nimm in der
+      Endposition eine bequeme Haltung ein: Gewicht auf den Fersen, die
+      Knie drücken ruhig nach außen, der Oberkörper richtet sich auf.
+    koerperregion: [hüfte, knie, knöchel, unterer_rücken]
+    beschwerde_filter: [hüftsteifigkeit, steifigkeit]
+    platzbedarf: [vorplatz, raum]
+    ziel: [hüfte, knöchel, unterer_rücken]
+    verifikationsgrad: 1
+    quelle: [tk]
+  - id: TAG-24
+    name: Kombi-Übung Figur-4 (Piriformis)
+    slots: [tagsüber]
+    position: sitzen
+    typ: dehnung_statisch
+    dauer: "20-30s je Seite"
+    anleitung: >-
+      Sitz auf dem Stuhl und leg den rechten Fuß auf den linken
+      Oberschenkel (knapp über dem Knie). Leg den rechten Arm auf das
+      obere Bein, streck den linken Arm in die Luft und richt die linke
+      Oberkörperseite auf, der Hand nachschauend. Gib mit dem rechten
+      Arm leichten Druck auf das Bein, um die Gesäßdehnung zu
+      verstärken, dann Seite wechseln.
+    koerperregion: [gesäß, hüfte, lws]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [gesäß, piriformis, lendenwirbelsäule]
+    verifikationsgrad: 1
+    quelle: [tk]
+  - id: TAG-25
+    name: Aufrichten / Roll-down im Sitzen
+    slots: [tagsüber, abends]
+    position: sitzen
+    typ: mobilisation
+    dauer: "30-45s, 2-3 Wdh."
+    anleitung: >-
+      Roll die Wirbelsäule Stück für Stück ein und beug den Oberkörper
+      komplett nach vorn (Hände Richtung Fersen oder Knöchel); der Kopf
+      sinkt zwischen die Knie. Verweil kurz, streck die Arme nach vorn
+      und beweg den Oberkörper von rechts nach links. Richt dich dann
+      Wirbel für Wirbel langsam wieder auf und streck zum Abschluss die
+      Arme weit nach oben.
+    koerperregion: [wirbelsaeule_gesamt, hinterer_rücken]
+    beschwerde_filter: [ruecken, steifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [wirbelsäule_gesamt, hinterer_rücken]
+    verifikationsgrad: 3
+    quelle: [tk, bgw, bghw]
+  - id: TAG-26
+    name: Oberen Rücken dehnen (Arme kreuzen)
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "mind. 30s, 3x"
+    anleitung: >-
+      Streck die Arme vor dem Körper aus und kreuz sie, die Finger haken
+      ineinander. Schieb die gestreckten Arme nach vorn, während der
+      obere Rücken kräftig nach hinten zieht.
+    koerperregion: [oberer_rücken, schulterblätter]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [obere_rückenmuskulatur, schulterblätter]
+    verifikationsgrad: 2
+    quelle: [aug_dguv_or, deinruecken]
+  - id: TAG-27
+    name: Schulter-Querdehnung (Hand zwischen Schulterblätter)
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "mind. 30s, 3x je Seite"
+    anleitung: >-
+      Leg die rechte Hand von oben zwischen die Schulterblätter, fass
+      mit der anderen Hand den Ellenbogen und zieh den rechten Arm
+      langsam nach links; Seite wechseln. Variante (Schultern
+      entspannen): Eine Hand zwischen die Schulterblätter, den Arm mit
+      der anderen Hand unterhalb des Ellenbogens fassen und behutsam
+      nach unten ziehen.
+    koerperregion: [schulter, trizeps, latissimus]
+    beschwerde_filter: [schulter, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [trizeps, schulter, latissimus]
+    verifikationsgrad: 2
+    quelle: [aug_dguv_or, tk_bs]
+  - id: TAG-28
+    name: Brustkorb öffnen in der Raumecke
+    slots: [tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "bis 60s halten"
+    anleitung: >-
+      Such eine Raumecke, breit die Arme aus und leg die Handflächen an
+      die Wände. Stell einen Fuß zurück, kipp das Becken leicht nach
+      vorn (kein Hohlkreuz) und schieb den Oberkörper in die Ecke. Die
+      Dehnung bis zu einer Minute halten.
+    koerperregion: [brust, schulter_vorderseite]
+    beschwerde_filter: [rundruecken, verspannung]
+    platzbedarf: [raum]
+    ziel: [brustmuskulatur, schulter_vorderseite]
+    verifikationsgrad: 1
+    quelle: [aug_dguv_ls]
+  - id: TAG-29
+    name: Schwimmen sitzend
+    slots: [tagsüber]
+    position: sitzen
+    typ: dehnung_dynamisch
+    dauer: "5-8 Züge, 2 Durchgänge"
+    anleitung: >-
+      Leg die Handrücken aneinander und streck die Arme nach vorn, der
+      Kopf sinkt leicht. Stell dir vor, jemand zieht dich nach vorn – du
+      spürst die Dehnung zwischen den Schulterblättern. Öffne die Arme
+      nach wenigen Sekunden zur Seite, die Handflächen zeigen nach
+      innen, die Schulterblätter ziehen sich zusammen (Dehnung im
+      Brustbereich).
+    koerperregion: [brust, schulterblätter, oberer_rücken]
+    beschwerde_filter: [verspannung, rundruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [brustmuskulatur, schulterblätter]
+    verifikationsgrad: 1
+    quelle: [aug_dguv_ls]
+  - id: TAG-30
+    name: Unterarm- und Fingerdehnung
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "je Seite 2-3x, ca. 15s"
+    anleitung: >-
+      Streck den Arm nach vorn, die Handfläche zeigt nach oben. Fass mit
+      der anderen Hand die Finger und dehn sie mit den Fingerspitzen
+      vorsichtig nach unten, bis du ein Ziehen im Unterarm spürst.
+      Spannung langsam lösen, Seite wechseln.
+    koerperregion: [unterarme, hände, finger]
+    beschwerde_filter: [typisch_bildschirmarbeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [unterarmbeuger, fingerbeuger]
+    verifikationsgrad: 1
+    quelle: [bgw]
+    hinweis: "Besonders relevant bei viel Tippen und Maus-Arbeit."
+  - id: TAG-31
+    name: Isometrisches Knie-Drücken (Bauch)
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10s drücken, 2x je Seite"
+    anleitung: >-
+      Sitz auf der vorderen Stuhlkante, heb das rechte Bein leicht an
+      und drück mit der linken Hand gegen die Innenseite des rechten
+      Knies; das Bein gibt Gegendruck. 10 Sekunden halten, locker
+      weiteratmen, Seite wechseln.
+    koerperregion: [bauch, schräge_rumpfmuskulatur]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [bauchmuskulatur, schräge_rumpfmuskulatur]
+    verifikationsgrad: 1
+    quelle: [bgw]
+  - id: TAG-32
+    name: Schultergürtel-Pumpen mit Daumenrotation
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "3-5 Wdh., langsam"
+    atemrhythmus:
+      einatmen: "Schultern nach hinten nehmen, Daumen nach außen drehen"
+      ausatmen: "Schultern nach vorn fallen lassen, Daumen nach innen drehen"
+    anleitung: >-
+      Lass die Arme locker seitlich hängen. Lass die Schultern nach vorn
+      fallen, das Kinn zur Brust, dreh die Daumen nach innen (Handflächen
+      nach außen). Nimm die Schultern dann nach hinten, richt dich auf
+      und dreh die Daumen über außen nach hinten. Im Atemrhythmus
+      langsam wechseln.
+    koerperregion: [schultergürtel, bws, brust]
+    beschwerde_filter: [schulter_nacken_verspannung, rundruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [schultergürtel, brustwirbelsäule]
+    verifikationsgrad: 3
+    quelle: [bgw, deinruecken, tk_8min]
+  - id: TAG-33
+    name: Bewusstes Aufrichten im Sitzen
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "5 Wdh., einige Sekunden halten"
+    atemrhythmus:
+      einatmen: "Beim aktiven Aufrichten tief einatmen"
+      ausatmen: "Beim Lösen der Spannung kräftig ausatmen"
+    anleitung: >-
+      Nutz den vorderen Sitzbereich, die Arme hängen seitlich. Heb den
+      Brustkorb nach vorn oben, richt die Wirbelsäule auf, das Becken
+      bleibt mittig. Zieh die Schulterblätter langsam nach hinten unten
+      Richtung Wirbelsäule; die Arme drehen sich nach außen, die Daumen
+      nach hinten. Halt die Spannung einige Sekunden und lass wieder
+      los. Flüssig bewegen.
+    koerperregion: [rücken_gesamt, schulterblätter, haltung]
+    beschwerde_filter: [haltungsschwaeche, rundruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [rückenstrecker, schulterblätter, rumpf]
+    verifikationsgrad: 1
+    quelle: [dak]
+  - id: TAG-34
+    name: Schulter-Kräftigung (Arme über Kopf)
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10s halten, 3 Wdh."
+    anleitung: >-
+      Streck die Arme nach oben, die Handflächen zeigen zueinander, die
+      Daumen nach hinten. Halt die Schultern aktiv unten und führ die
+      Ellenbogen nach unten, bis Schulter- und Ellenbogengelenk je
+      90 Grad bilden. Zieh die Schulterblätter nach hinten unten Richtung
+      Wirbelsäule und halt die Spannung. Nicht ins Hohlkreuz ausweichen.
+    koerperregion: [schulterblätter, schultern]
+    beschwerde_filter: [schulter_nacken_verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [schulterblätter, unterer_trapezius]
+    verifikationsgrad: 1
+    quelle: [dak]
+  - id: TAG-35
+    name: Oberen Rücken dehnen (Handgelenkszug)
+    slots: [tagsüber]
+    position: sitzen
+    typ: dehnung_statisch
+    dauer: "10s je Seite, 2x im Wechsel"
+    anleitung: >-
+      Streck den rechten Arm in Schulterhöhe nach vorn, die Handfläche
+      zeigt nach unten. Fass mit der linken Hand oberhalb des rechten
+      Handgelenks und üb leichten Zug nach vorn aus; lass den Kopf nach
+      vorn auf die Brust hängen. Spür das Ziehen zwischen den
+      Schulterblättern, dann den Zugarm wechseln. Das Becken bleibt
+      mittig.
+    koerperregion: [oberer_rücken, schulterblätter]
+    beschwerde_filter: [verspannung, ruecken]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [obere_rückenmuskulatur]
+    verifikationsgrad: 1
+    quelle: [dak]
+  - id: TAG-36
+    name: Isometrisches Auseinanderziehen der Hände
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: kraeftigung
+    dauer: "10-20s, 3x"
+    anleitung: >-
+      Verschränk die Finger vor der Brust (oder greif mit gekrümmten
+      Fingern ineinander) und schieb das Kinn nach hinten (Doppelkinn).
+      Bau langsam einen Zug nach außen auf und halt die Position 10-20
+      Sekunden, dann lösen.
+    koerperregion: [arme, schultern, brust, hws]
+    beschwerde_filter: [vorhaltekopf, haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [arme, schultern, brust]
+    verifikationsgrad: 2
+    quelle: [barmer, deinruecken]
+  - id: TAG-37
+    name: Pobacken-Wippen im Sitzen
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "30-45s"
+    anleitung: >-
+      Wipp im Sitzen von einer Pobacke auf die andere, der Oberkörper
+      bleibt locker aufrecht. Das lockert Hüfte und Gesäß und regt den
+      Kreislauf an.
+    koerperregion: [gesäß, hüfte]
+    beschwerde_filter: [hüftsteifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [gesäß, hüfte, kreislaufanregung]
+    verifikationsgrad: 1
+    quelle: [barmer]
+  - id: TAG-38
+    name: Brustwirbelsäulen-Extension über Stuhllehne
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "8-10 Wdh."
+    anleitung: >-
+      Nimm einen Stuhl mit fester Lehne, deren Oberkante etwa auf Höhe
+      der unteren Schulterblattspitzen liegt. Verschränk die Hände
+      hinter dem Kopf, beug den Oberkörper über die Lehnenkante nach
+      hinten, die Ellenbogen zeigen nach vorn oben. Kurz halten, langsam
+      wieder nach vorn kommen. Der Kopf bleibt in Verlängerung der
+      Wirbelsäule und stützt sich an den Händen.
+    koerperregion: [bws, brust]
+    beschwerde_filter: [rundruecken, steifigkeit]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhl mit fester Lehne verwenden, keine Rollen."
+    ziel: [brustwirbelsäule]
+    verifikationsgrad: 1
+    quelle: [physio_grunow]
+  - id: TAG-39
+    name: Rudern mit Übungsband
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: kraeftigung
+    dauer: "12-15 Wdh., 2-3 Durchgänge"
+    anleitung: >-
+      Befestig das Übungsband auf Brusthöhe (z. B. an der Türklinke).
+      Streck die Arme nach vorn und zieh die Ellenbogen nah am Körper
+      nach hinten; die Schulterblätter wandern Richtung Wirbelsäule und
+      leicht nach unten. Zieh die Schultern nicht zu den Ohren hoch.
+      Lass die Arme langsam wieder nach vorn.
+    koerperregion: [schulterblätter, rücken_gesamt]
+    beschwerde_filter: [haltungsschwaeche, schulter_nacken_verspannung]
+    platzbedarf: [am_arbeitsplatz, vorplatz]
+    equipment: theraband
+    ziel: [schulterblätter, rückenmuskulatur]
+    verifikationsgrad: 1
+    quelle: [physio_grunow]
+    hinweis: "Nur für Nutzer mit Band; aus der Standard-Rotation ausgeschlossen."
+  - id: TAG-40
+    name: Schulterdehnung hinter dem Rücken
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: dehnung_statisch
+    dauer: "20s je Seite"
+    anleitung: >-
+      Fass den abgewinkelten Arm hinter dem Rücken oberhalb des
+      Handgelenks und zieh ihn zur gegenüberliegenden Seite, dabei den
+      Kopf in Zugrichtung drehen. Füße hüftbreit, Knie leicht gebeugt.
+    koerperregion: [schulter, brust]
+    beschwerde_filter: [schulter, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [schulter, brustmuskulatur]
+    verifikationsgrad: 1
+    quelle: [deinruecken]
+  - id: TAG-41
+    name: Rücken-Kräftigung in U-Halte (Reverse Fly)
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10 Wdh., 3 Durchgänge"
+    anleitung: >-
+      Neig den Oberkörper mit geradem Rücken nach vorn, die Arme in
+      U-Halte seitlich vom Körper. Führ die Unterarme vor dem Körper
+      zusammen und zurück in die Ausgangsstellung. Blick zum Boden,
+      Rücken gerade, auf die Armhaltung achten.
+    koerperregion: [oberer_rücken, schulterblätter]
+    beschwerde_filter: [rundruecken, haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [rückenmuskulatur, schulterblätter]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-42
+    name: Wadendehnung in Schrittstellung
+    slots: [morgens, tagsüber]
+    position: stehen
+    typ: dehnung_statisch
+    dauer: "20s je Seite, 3 Wdh."
+    anleitung: >-
+      Geh in die Schrittstellung: hinteres Knie gestreckt, die hintere
+      Ferse bleibt am Boden, beide Fußspitzen zeigen nach vorn.
+      Verlager das Gewicht langsam nach vorn auf das vordere Bein, bis
+      du die Dehnung in der hinteren Wade spürst; lass kurz nach und
+      wiederhol.
+    koerperregion: [waden, achillessehne]
+    beschwerde_filter: [venen, wadenkrampf]
+    platzbedarf: [am_arbeitsplatz, vorplatz]
+    ziel: [wadenmuskulatur, achillessehne]
+    verifikationsgrad: 1
+    quelle: [bghw]
+    hinweis: "Synergieeffekt mit TAG-13 (Venen)."
+  - id: TAG-43
+    name: Beinhalten im Sitzen (Bauch)
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "30-60s halten, 3 Wdh."
+    anleitung: >-
+      Sitz auf dem vorderen Stuhldrittel mit geradem Oberkörper und
+      drück die Rückenlehne nach hinten, bis sie arretiert. Neig den
+      Oberkörper leicht nach hinten und heb die Beine; halt sie oder
+      beweg sie langsam auf und ab. Bauch fest, kein Hohlkreuz,
+      gleichmäßig atmen. Nicht die Beinhöhe zählt, sondern das Halten
+      ohne Hohlkreuz.
+    koerperregion: [bauch, hüftbeuger]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhlhöhe prüfen, Rückenlehne arretieren, für festen Stand sorgen."
+    kontraindikation: "Bei Beschwerden der Lendenwirbelsäule vorsichtig üben."
+    ziel: [bauchmuskulatur, hüftbeuger]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-44
+    name: Schräges Planten am Schreibtisch
+    slots: [tagsüber]
+    position: stehen
+    typ: kraeftigung
+    dauer: "30s+ halten, 3 Wdh."
+    anleitung: >-
+      Stell dich etwa einen Meter vor den Schreibtisch und stütz die
+      Hände an der Tischkante ab. Leg den Körper schräg nach vorn in
+      eine möglichst gerade Linie, Bauch und Gesäß sind angespannt, kein
+      Hohlkreuz, ruhig weiteratmen. Je schräger, desto wirksamer; bei
+      Hohlkreuz kurz pausieren.
+    koerperregion: [rumpf, schultern, arme]
+    beschwerde_filter: [haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Sicheren Stand des Tisches prüfen."
+    ziel: [rumpfmuskulatur, rumpfstabilität]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-45
+    name: Gesäß-Kräftigung im Einbeinstand
+    slots: [tagsüber]
+    position: stehen
+    typ: kraeftigung
+    dauer: "20 Wdh. je Bein, 3 Durchgänge"
+    anleitung: >-
+      Halt dich mit beiden Händen am Schreibtisch oder an einem Stuhl
+      ohne Rollen fest. Steh auf einem Bein, zieh die Fußspitze des
+      anderen Beins nach oben und heb das gestreckte Bein 20-mal langsam
+      nach hinten, jeweils kurz halten. Oberkörper aufrecht, nicht nach
+      vorn beugen, kein Hohlkreuz.
+    koerperregion: [gesäß, hüfte]
+    beschwerde_filter: [haltungsschwaeche, ruecken]
+    platzbedarf: [am_arbeitsplatz]
+    hinweis_vorher: "Stuhl ohne Rollen, für festen Halt sorgen."
+    ziel: [gesäßmuskulatur, hüftstrecker]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-46
+    name: Hintere Oberschenkeldehnung im Sitzen
+    slots: [tagsüber]
+    position: sitzen
+    typ: dehnung_statisch
+    dauer: "20s je Seite, 3 Wdh."
+    anleitung: >-
+      Sitz auf dem vorderen Stuhldrittel. Stell ein Bein angewinkelt auf
+      und leg das andere ausgestreckt vor. Beug dich mit geradem
+      Oberkörper nach vorn, bis du den Zug im hinteren Oberschenkel
+      spürst. Die angezogene Fußspitze dehnt zusätzlich die Wade.
+    koerperregion: [ischiokrurale, waden]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [ischiokrurale_muskulatur, waden]
+    verifikationsgrad: 2
+    quelle: [bghw, tk_8min]
+  - id: TAG-47
+    name: Augenakkommodation und Fernblick
+    slots: [tagsüber]
+    position: sitzen
+    typ: augen
+    dauer: "ca. 60s"
+    anleitung: >-
+      Streck den rechten Arm aus, der Zeigefinger zeigt nach oben. Halt
+      den gestreckten linken Zeigefinger etwa mittig zwischen Augen und
+      rechtem Finger. Stell abwechselnd auf den rechten und den linken
+      Finger scharf (der jeweils andere erscheint doppelt; notfalls die
+      Finger seitlich verschieben). Zum Abschluss schau aus dem Fenster
+      auf ein entferntes Objekt und wander mit dem Blick an seinen
+      Umrissen entlang.
+    koerperregion: [augen]
+    beschwerde_filter: [bildschirmermüdung, augenbrennen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [ziliarmuskel, augenmuskeln]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-48
+    name: Palmieren (Augen-Entspannung)
+    slots: [tagsüber, abends]
+    position: sitzen
+    typ: entspannung
+    dauer: "60s"
+    anleitung: >-
+      Halt die Hände muschelförmig vor den Körper, neig den Kopf leicht
+      vor und lass ihn in die Hände sinken. Die Handflächen bedecken die
+      Augen, ohne sie zu berühren, es fällt kein Licht darauf, die
+      Nasenatmung bleibt frei. Etwa 60 Sekunden halten, optional an die
+      Farbe Schwarz denken.
+    koerperregion: [augen, nervensystem]
+    beschwerde_filter: [augenbrennen, stress]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [augen, nervensystem]
+    verifikationsgrad: 1
+    quelle: [bghw]
+  - id: TAG-49
+    name: Fünf Atemzüge (Achtsamkeits-Mikropause)
+    slots: [tagsüber, abends]
+    position: sitzen_oder_stehen
+    typ: atem_entspannung
+    dauer: "ca. 1-3 Min., mehrmals täglich"
+    anleitung: >-
+      Unterbrich deine Tätigkeit, nimm eine entspannte Haltung ein und
+      mach 5 langsame, tiefe Atemzüge. Geh dabei drei Fragen nach: Wie
+      fühlt sich mein Körper an? Was geht in meinem Kopf vor? Welche
+      Gefühle sind gerade da? Nimm die Wahrnehmungen nur zur Kenntnis,
+      ohne sie zu verändern.
+    koerperregion: [atem, nervensystem, psyche]
+    beschwerde_filter: [stress, unruhe]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [parasympathikus, stressbewältigung, selbstwahrnehmung]
+    verifikationsgrad: 1
+    quelle: [bghw]
+    hinweis: "Passt gut als Tagesabschluss oder in die Abendroutine."
+  - id: TAG-50
+    name: Doppelkinn (Kinn nach hinten schieben)
+    slots: [tagsüber]
+    position: sitzen_oder_stehen
+    typ: mobilisation
+    dauer: "5-10s halten, 5 Wdh."
+    anleitung: >-
+      Schieb das Kinn nach hinten (Doppelkinn machen), sodass der Nacken
+      gestreckt wird, halt kurz, lass los. Den Kopf gerade halten und
+      nicht senken.
+    koerperregion: [hws, nacken, haltung]
+    beschwerde_filter: [vorhaltekopf, nackenschmerzen]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [haltung_hws, tiefe_nackenmuskulatur]
+    verifikationsgrad: 1
+    quelle: [deinruecken]
+    hinweis: "Klassische HWS-Korrektur gegen den Vorhaltekopf am Bildschirm."
+  - id: TAG-51
+    name: Muskeldrücker (isometrische LWS-Übung)
+    slots: [tagsüber]
+    position: sitzen
+    typ: kraeftigung
+    dauer: "10-15s Anspannung, 5 Wdh."
+    atemrhythmus:
+      einatmen: "Hände gegen die Lehne drücken, Bauch und Gesäß anspannen"
+      ausatmen: "Muskeln entspannen, Druck lösen"
+    anleitung: >-
+      Sitz aufrecht auf dem Stuhl und leg die Hände übereinander hinter
+      dem Rücken auf die Stuhllehne. Drück durch Anspannung von Bauch
+      und Gesäß die Hände gegen die Lehne und lass wieder los.
+    koerperregion: [lws, bauch, gesäß]
+    beschwerde_filter: [ruecken, haltungsschwaeche]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [lendenwirbelsäule, bauchmuskulatur, gesäßmuskulatur]
+    verifikationsgrad: 1
+    quelle: [tk_8min]
+  - id: TAG-52
+    name: Fingerfaust
+    slots: [tagsüber]
+    position: sitzen
+    typ: mobilisation
+    dauer: "5 Wdh., ca. 30s"
+    anleitung: >-
+      Streck die Arme lang nach vorn, spreiz die Finger weit und schließ
+      die Hände zur Faust, dann wieder spreizen. Heb und senk die Arme
+      dabei abwechselnd.
+    koerperregion: [hände, finger, unterarme]
+    beschwerde_filter: [typisch_bildschirmarbeit]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [hände, finger, unterarme]
+    verifikationsgrad: 1
+    quelle: [tk_8min]
+  - id: TAG-53
+    name: Quasimodo (Anspannen und Loslassen)
+    slots: [tagsüber, abends]
+    position: sitzen
+    typ: entspannung
+    dauer: "ca. 30-45s, 1-2 Runden"
+    anleitung: >-
+      Sitz aufrecht, die Arme leicht angewinkelt. Mach den Rücken rund,
+      zieh die Schultern zu den Ohrläppchen hoch, nimm den Kopf leicht
+      zurück und blick nach vorn oder schließ die Augen. Spann alle
+      Muskeln etwa 10 Sekunden kräftig an und atm dabei ruhig weiter.
+      Lass dann Schultern und Kopf weit nach unten sinken, das Kinn zur
+      Brust, erst das rechte Ohr zur rechten Schulter, dann links. Sitz
+      anschließend entspannt und bemerk die Empfindungen im Nacken.
+    koerperregion: [nacken, schultern, nervensystem]
+    beschwerde_filter: [stress, verspannung]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [nacken, schultern, nervensystem]
+    verifikationsgrad: 1
+    quelle: [tk_bs]
+    hinweis: "Progressive Muskelentspannung als Büro-Variante."
+  - id: TAG-54
+    name: Rückendehnung im Vierfüßlerstand (Puppy-Pose)
+    slots: [morgens, abends]
+    position: vierfüssler
+    typ: dehnung_statisch
+    dauer: "15-30s, 2-3x"
+    anleitung: >-
+      Schieb im Vierfüßlerstand die Hände schulterbreit nach vorn. Zieh
+      den Bauch ein, nimm das Kinn heran und beweg den Brustkorb langsam
+      Richtung Boden; spür die Dehnung an den Schulteraußenseiten. Kein
+      Hohlkreuz (Bauchnabel einziehen).
+    koerperregion: [schulteraußenseite, latissimus, bws]
+    beschwerde_filter: [verspannung, rundruecken]
+    platzbedarf: [boden]
+    ziel: [schulteraußenseite, latissimus, brustwirbelsäule]
+    verifikationsgrad: 1
+    quelle: [tk_dn]
+
+  # ===== ABEND-POOL =====
+  - id: ABE-01
+    name: Kindeshaltung (Child's Pose)
+    slots: [abends]
+    position: boden
+    typ: entspannung
+    dauer: "60s (Bett-Variante: 20s, mehrmals)"
+    anleitung: >-
+      Setz dich auf die Fersen, streck die Arme nach vorn auf dem Boden
+      aus und lass die Stirn sanft absinken. Atme ruhig und spür die
+      Dehnung im unteren Rücken. Variante im Bett: Kniend das Gesäß auf
+      den Füßen ablegen, die Stirn zur Matratze, die Arme seitlich neben
+      dem Körper, die Handflächen nach oben.
+    koerperregion: [unterer_rücken, hüften, schultern]
+    beschwerde_filter: [ruecken, stress]
+    platzbedarf: [boden, bett]
+    ziel: [unterer_rücken, hüften, schultern]
+    verifikationsgrad: 2
+    quelle: [gymondo, aok_bett]
+  - id: ABE-02
+    name: Sitzende Vorwärtsbeuge (Langstrecksitz)
+    slots: [abends]
+    position: boden
+    typ: dehnung_statisch
+    dauer: "60s (Bett-Variante: 20-25s, mehrmals)"
+    anleitung: >-
+      Streck die Beine gerade aus und beug dich beim Ausatmen langsam
+      nach vorn, so weit es angenehm ist; die Hände wandern Richtung
+      Schienbeine, Knöchel oder Füße. Variante im Bett (Langstrecksitz):
+      Unter den Knien durchgreifen und die Hände außen auf die Knöchel
+      legen; unter sanftem Zug der Arme den Rücken im Lendenwirbelbereich
+      dehnen.
+    koerperregion: [körperrückseite, ischiokrurale, lws]
+    beschwerde_filter: [ruecken, verspannung]
+    platzbedarf: [boden, bett]
+    ziel: [körperrückseite, ischiokrurale_muskulatur]
+    verifikationsgrad: 2
+    quelle: [gymondo, aok_bett]
+  - id: ABE-03
+    name: Liegender Schmetterling
+    slots: [abends]
+    position: liegen
+    typ: entspannung
+    dauer: "90s"
+    anleitung: >-
+      Leg dich auf den Rücken, leg die Fußsohlen aneinander und lass die
+      Knie seitlich absinken. Die Arme liegen entspannt neben dem
+      Körper, die Augen sind geschlossen und die Atmung wird bewusst
+      langsamer.
+    koerperregion: [hüfte, leistenbereich]
+    beschwerde_filter: [verspannung, unruhe]
+    platzbedarf: [boden, bett]
+    ziel: [hüftinnenseite, leistenbereich]
+    verifikationsgrad: 1
+    quelle: [gymondo]
+  - id: ABE-04
+    name: Knieziehen zur Brust
+    slots: [abends, morgens]
+    position: liegen
+    typ: dehnung_statisch
+    dauer: "45s je Seite"
+    anleitung: >-
+      Zieh im Liegen ein Knie sanft zur Brust, beide Hände umschließen
+      es, der andere Fuß bleibt entspannt am Boden; Seite wechseln.
+      Variante im Bett (Dehnung der Hüftbeuger): Zieh das Knie mit beiden
+      Händen so nah wie möglich an die Brust, zieh die Zehen des
+      gestreckten Beins an, press die Kniekehle aktiv in die Matratze,
+      der untere Rücken bleibt flach.
+    koerperregion: [unterer_rücken, gesäß, hüftbeuger]
+    beschwerde_filter: [ruecken, kreuzschmerzen]
+    platzbedarf: [boden, bett]
+    ziel: [unterer_rücken, gesäß]
+    verifikationsgrad: 2
+    quelle: [gymondo, aok_bett]
+  # ===== HALTUNGS-CUE =====
+  - id: HIN-01
+    name: Aufrechter Sitz (Haltungs-Cue)
+    slots: [tagsüber]
+    position: sitzen
+    typ: haltungskorrektur
+    dauer: "mehrere Sekunden, mehrfach täglich"
+    anleitung: >-
+      Stell die Beine hüftbreit auf, kipp das Becken leicht vor die
+      Sitzbeinhöcker und heb den Brustkorb leicht an (stell dir vor, eine
+      Medaille am Hals soll jeder sehen). Zieh das Kinn leicht heran –
+      die Vorstellung: Eine Schnur am Hinterkopf zieht zur Decke. Wechsel
+      zwischen krummer und aufrechter Haltung bewusst üben, am besten vor
+      einem Spiegel.
+    koerperregion: [haltung, lws, hws]
+    beschwerde_filter: [rundruecken, vorhaltekopf]
+    platzbedarf: [am_arbeitsplatz]
+    ziel: [haltung, lendenwirbelsäule, hwshaltung]
+    verifikationsgrad: 1
+    quelle: [bghw]
+    hinweis: "Als Audio-Cue/Micro-Reminder einsetzbar; zählt nicht gegen das 5-Minuten-Budget."
+
+# ------------------------------------------------------------
+# ROUTINEN-LOGIK (je Slot max. 5 Minuten)
+# ------------------------------------------------------------
+routinen:
+  morgens:
+    budget_min: 5
+    basis: [MOR-01, MOR-03, MOR-06]
+    rotations_pool: [MOR-02, MOR-04, MOR-05, MOR-07, MOR-08, MOR-09,
+                     MOR-10, MOR-11, MOR-13, TAG-11, TAG-12, TAG-42,
+                     TAG-50, TAG-54]
+    rotations_anzahl: 1
+    kontext: "Direkt nach dem Aufstehen, sanfter Einstieg, die Muskeln sind noch kalt"
+    modus_bett:
+      beschreibung: "Alternative für alle, die direkt im Bett starten wollen (Quelle: aok_bett)"
+      pool: [MOR-01, MOR-05, ABE-04, ABE-01, MOR-11, ABE-02]
+  tagsüber:
+    budget_min: 5
+    basis: [TAG-01, TAG-03, TAG-02]
+    rotations_pool: [MOR-02, MOR-03, MOR-04, MOR-06, TAG-04, TAG-05,
+                     TAG-06, TAG-07, TAG-08, TAG-09, TAG-10, TAG-11,
+                     TAG-12, TAG-13, TAG-14, TAG-15, TAG-16, TAG-17,
+                     TAG-18, TAG-19, TAG-20, TAG-21, TAG-22, TAG-23,
+                     TAG-24, TAG-25, TAG-26, TAG-27, TAG-28, TAG-29,
+                     TAG-30, TAG-31, TAG-32, TAG-33, TAG-34, TAG-35,
+                     TAG-36, TAG-37, TAG-38, TAG-40, TAG-41, TAG-42,
+                     TAG-43, TAG-44, TAG-45, TAG-46, TAG-47, TAG-48,
+                     TAG-49, TAG-50, TAG-51, TAG-52, TAG-53]
+    rotations_anzahl: 2-3
+    zusatz_nicht_budgetpflichtig: [HIN-01, TAG-49]
+    kontext: "Aktive Pausen, ideal stündlich; auch als 5-Minuten-Block; vor Übungen mit Stuhl-Stützung den hinweis_vorher anzeigen"
+    ausschluss: "TAG-39 nur bei vorhandenem Theraband"
+  abends:
+    budget_min: 5
+    basis: [ABE-01, ABE-04, MOR-03]
+    rotations_pool: [ABE-02, ABE-03, MOR-01, MOR-05, MOR-08, MOR-09,
+                     MOR-11, MOR-12, MOR-13, TAG-25, TAG-48, TAG-49,
+                     TAG-53, TAG-54]
+    rotations_anzahl: 1
+    kontext: "Runterfahren vor dem Schlafen, sanft und statisch, ruhig atmen"
+
+rotations_algorithmus: |
+  Funktion baue_routine(datum, slot):
+    Starte mit einer Kopie der Basis-Übungen des Slots.
+    Mische den Rotationspool und füge Übungen hinzu, bis das
+    Zeitbudget erreicht ist – aber nie eine Übung, die in der
+    Routine des Vortags desselben Slots war.
+  Zusatzregeln:
+    - TAG-39 nur wählen, wenn die nutzende Person ein Übungsband hat
+    - HIN-01 und TAG-49 kommen zusätzlich hinzu, ohne das Budget zu belasten
+    - Bei Nutzerwünschen (z. B. "Mein Nacken") haben Übungen mit
+      passendem beschwerde_filter Vorrang
+    - Ausgeschlossene Übungen fliegen dauerhaft aus allen Pools
+    - Die hinweis_vorher der gewählten Übungen erscheinen vor der Routine
+
+kernbotschaften_für_app:
+  - text: "Schon fünf Minuten Bewegung pro Stunde können Kreislauf, Stoffwechsel, Verspannungen und Konzentration positiv beeinflussen."
+    quelle: [dguv_v]
+  - text: "Ein bewegungsarmer Arbeitstag lässt sich durch Sport am Abend nicht ausgleichen – entscheidend sind die aktiven Pausen zwischendurch."
+    quelle: [dguv_v]
+  - text: "Dranbleiben schlägt Perfektion: Zwei bis drei kurze Einheiten pro Woche bringen auf Dauer mehr als eine perfekte Woche."
+    quelle: [tk]
+  - text: "Sanftes Dehnen am Abend kann das parasympathische Nervensystem aktivieren und die Schlafqualität unterstützen."
+    quelle: [gymondo]
+  - text: "Nach viereinhalb Stunden Sitzen können acht Minuten Selbstmassage mit der Faszienrolle (Rücken an die Wand gelehnt, langsam auf und ab) die Rückenmuskulatur lockern."
+    quelle: [aok]
+  - text: "Den oberen Rücken täglich, mindestens aber dreimal pro Woche dehnen und jede Übung mindestens 30 Sekunden halten."
+    quelle: [aug_dguv_or]
+  - text: "Regelmäßige Positionswechsel und häufiges Aufstehen sind wichtiger als die vermeintlich perfekte Sitzhaltung."
+    quelle: [physio_grunow]
+  - text: "Sitze dynamisch: Wechsel zwischen vorgebeugt, zurückgelehnt und aufrecht, und stell Geräte bewusst außer Reichweite auf."
+    quelle: [barmer, aok]
+  - text: "Bei chronischen Nackenschmerzen hat Bewegungstherapie laut DEGAM-S3-Leitlinie 2025 die höchste Empfehlungsstärke."
+    quelle: [physio_grunow]
+  - text: "Beim Blick auf den Bildschirm blinzeln wir seltener und die Augen trocknen aus – plan bewusstes Blinzeln und kurze Blicke in die Ferne mehrmals täglich ein."
+    quelle: [bghw]
+  - text: "Das Dehnen der hinteren Oberschenkelmuskulatur kann tiefe Rückenschmerzen lindern; bei chronischen unspezifischen Rückenschmerzen wirken Selbst-Dehnübungen laut Studien (Turci et al., Gou et al.) vergleichbar mit Übungen zur motorischen Kontrolle."
+    quelle: [aok_bett]
+  - text: "Pilates und Widerstandstraining – auch mit dem eigenen Körpergewicht – aktivieren gezielt die Tiefenmuskulatur und stabilisieren die Wirbelsäule."
+    quelle: [aok_tief]
+  - text: "Bei stressbedingten Verspannungen können Achtsamkeitsübungen und progressive Muskelentspannung unterstützen."
+    quelle: [aok_tief, tk_bs]
