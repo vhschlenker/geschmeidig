@@ -17,7 +17,7 @@ export const STANDARD_TOENE = Object.fromEntries(TON_OPTIONEN.map((o) => [o.key,
 export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false } = {}) {
   let audioKontext = null;
   const tonFreigaben = { ...STANDARD_TOENE, ...toene };
-  let spracheAktiv = sprache;
+  const spracheAktiv = sprache;
   let stummAktiv = stumm;
 
   function kontext() {
@@ -72,13 +72,6 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
   };
 
   return {
-    setTon(art, aktiv) {
-      tonFreigaben[art] = aktiv;
-    },
-    setSprache(aktiv) {
-      spracheAktiv = aktiv;
-      if (!aktiv) this.stopp();
-    },
     setStumm(aktiv) {
       stummAktiv = aktiv;
       if (aktiv) this.stopp();
