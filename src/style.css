@@ -55,10 +55,22 @@ body {
 }
 
 .slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
   margin: 1rem 0;
+}
+
+.slots button {
+  padding: 0.5rem 0.2rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .slots button {
+    font-size: 0.82rem;
+  }
 }
 
 button {
