@@ -1,4 +1,232 @@
+:root {
+  --hintergrund: #f6f4ef;
+  --flaeche: #ffffff;
+  --text: #26221c;
+  --text-schwach: #6b6357;
+  --akzent: #2f6b4f;
+  --akzent-text: #ffffff;
+  --warnung-hintergrund: #fdf3e3;
+  --warnung-rand: #d9a13b;
+  --linien: #e3ddd2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #1c1a17;
+    --flaeche: #26231f;
+    --text: #ece7de;
+    --text-schwach: #a89f92;
+    --akzent: #7fb69a;
+    --akzent-text: #1c1a17;
+    --warnung-hintergrund: #3a2f1c;
+    --warnung-rand: #d9a13b;
+    --linien: #3a352e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
-  margin: 2rem;
+  margin: 0;
+  padding: 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+}
+
+.kopf h1 {
+  margin-bottom: 0.15rem;
+  color: var(--akzent);
+}
+
+.untertitel,
+.meta,
+.kontext {
+  color: var(--text-schwach);
+}
+
+.untertitel {
+  margin-top: 0;
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--linien);
+  border-radius: 0.5rem;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button.aktiv {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+}
+
+button.sekundaer {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.einstellungen {
+  margin-bottom: 1rem;
+}
+
+.band-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-schwach);
+  font-size: 0.95rem;
+}
+
+.warnbox {
+  background: var(--warnung-hintergrund);
+  border: 1px solid var(--warnung-rand);
+  border-radius: 0.5rem;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+
+.warnbox h3 {
+  margin-top: 0;
+}
+
+.karten-liste {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--linien);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.karten-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.karten-kopf h3 {
+  margin: 0;
+}
+
+.dauer {
+  color: var(--akzent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.karte .meta {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.anleitung {
+  margin: 0.5rem 0;
+}
+
+.atem {
+  border-left: 3px solid var(--akzent);
+  padding-left: 0.6rem;
+  color: var(--text-schwach);
+}
+
+.warnung {
+  color: var(--warnung-rand);
+  font-weight: 600;
+}
+
+.hinweis,
+.ziel {
+  font-size: 0.9rem;
+  color: var(--text-schwach);
+}
+
+.quellen {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.quellen summary {
+  cursor: pointer;
+  color: var(--akzent);
+}
+
+.quellen ul {
+  padding-left: 1.2rem;
+}
+
+.quellen a {
+  color: var(--akzent);
+}
+
+.sicherheit {
+  border-top: 1px solid var(--linien);
+  padding-top: 0.8rem;
+  font-size: 0.95rem;
+}
+
+.extras-titel {
+  margin-bottom: 0;
+}
+
+.ausschluss-liste {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ausschluss-liste li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--flaeche);
+  border: 1px solid var(--linien);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.ausschluss-liste button {
+  margin-top: 0;
+}
+
+.fusszeile {
+  margin-top: 2rem;
+  border-top: 1px solid var(--linien);
+  padding-top: 1rem;
+}
+
+.botschaft {
+  background: var(--flaeche);
+  border: 1px solid var(--linien);
+  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.botschaft p {
+  margin: 0.3rem 0;
 }
