@@ -4,7 +4,7 @@ import { el } from './dom.js';
 import { POSITION_LABEL, TYP_LABEL, humanisieren } from './labels.js';
 import { oeffnePlayer } from './player-ui.js';
 import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
-import { TON_OPTIONEN } from './sound.js';
+import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
 import { ladeZustand, speichereZustand } from './storage.js';
 
 const SLOTS = [
@@ -220,6 +220,19 @@ function renderEinstellungen() {
   tonCheckboxen.push({ checkbox: spracheCheckbox, key: 'sprache' });
 
   masterAktualisieren();
+
+  const testKnopf = el('button', 'sekundaer ton-test', '🔔 Testton abspielen');
+  testKnopf.type = 'button';
+  testKnopf.addEventListener('click', () => {
+    // Bewusst unabhängig von den Einzel-Einstellungen, damit der Audio-Pfad
+    // des Geräts geprüft werden kann.
+    const geber = erstelleSignalgeber({ stumm: false });
+    geber.entsperren();
+    geber.signal('start');
+    setTimeout(() => geber.signal('ende'), 600);
+  });
+  tonFieldset.append(testKnopf);
+
   bereich.append(tonFieldset);
 }
 

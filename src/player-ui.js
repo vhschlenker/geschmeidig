@@ -5,7 +5,7 @@
 import { el } from './dom.js';
 import { POSITION_LABEL, formatUhrzeit, humanisieren } from './labels.js';
 import { Player } from './player.js';
-import { erstelleSignalgeber } from './sound.js';
+import { ansageTextFuer, erstelleSignalgeber } from './sound.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -38,6 +38,7 @@ export function oeffnePlayer({
   onClose = () => {},
 }) {
   const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
+  signalgeber.entsperren();
   const zuvorFokussiert = document.activeElement;
   let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
@@ -154,11 +155,7 @@ export function oeffnePlayer({
       } else if (inUebergang) {
         signalgeber.ansage(`Gleich: ${s.naechsteUebung.name}`);
       } else {
-        let text = `${angezeigt.name}. ${angezeigt.dauer}. ${angezeigt.anleitung}`;
-        if (angezeigt.atemrhythmus) {
-          text += ` Beim Einatmen: ${angezeigt.atemrhythmus.einatmen}. Beim Ausatmen: ${angezeigt.atemrhythmus.ausatmen}.`;
-        }
-        signalgeber.ansage(text);
+        signalgeber.ansage(ansageTextFuer(angezeigt));
       }
     }
   }

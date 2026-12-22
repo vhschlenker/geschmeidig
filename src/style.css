@@ -490,3 +490,8 @@ button.primary {
     padding-inline: 0.9rem;
   }
 }
+
+.ton-test {
+  justify-self: start;
+  margin-top: 0.4rem;
+}
