@@ -1,5 +1,8 @@
 import './style.css';
 import wissensbasis from './data/wissensbasis.json';
+import { el } from './dom.js';
+import { POSITION_LABEL, TYP_LABEL, humanisieren } from './labels.js';
+import { oeffnePlayer } from './player-ui.js';
 import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
 import { ladeZustand, speichereZustand } from './storage.js';
 
@@ -17,26 +20,6 @@ const SLOT_TITEL = {
   abends: 'Abends',
 };
 
-const POSITION_LABEL = {
-  sitzen: 'Sitzen',
-  stehen: 'Stehen',
-  liegen: 'Liegen',
-  vierfüssler: 'Vierfüßlerstand',
-  sitzen_oder_stehen: 'Sitzen oder Stehen',
-  boden: 'Am Boden',
-};
-
-const TYP_LABEL = {
-  mobilisation: 'Mobilisation',
-  dehnung_statisch: 'Statische Dehnung',
-  dehnung_dynamisch: 'Dynamische Dehnung',
-  kraeftigung: 'Kräftigung',
-  entspannung: 'Entspannung',
-  augen: 'Augenentspannung',
-  atem_entspannung: 'Atem und Entspannung',
-  haltungskorrektur: 'Haltungskorrektur',
-};
-
 let zustand = ladeZustand();
 let aktiverSlot = 'morgens';
 let salzZaehler = 0;
@@ -47,18 +30,6 @@ function heuteISO() {
   const monat = String(jetzt.getMonth() + 1).padStart(2, '0');
   const tag = String(jetzt.getDate()).padStart(2, '0');
   return `${jetzt.getFullYear()}-${monat}-${tag}`;
-}
-
-function el(tag, klassen, text) {
-  const knoten = document.createElement(tag);
-  if (klassen) knoten.className = klassen;
-  if (text !== undefined) knoten.textContent = text;
-  return knoten;
-}
-
-function humanisieren(wert) {
-  const text = String(wert).replaceAll('_', ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function minutenAnzeige(sekunden) {
@@ -103,7 +74,7 @@ function quellenDetails(uebung) {
   return details;
 }
 
-function uebungsKarte(uebung) {
+function uebungsKarte(uebung, playlist, index) {
   const karte = el('article', 'karte');
   const kopf = el('div', 'karten-kopf');
   kopf.append(el('h3', undefined, uebung.name));
@@ -138,10 +109,15 @@ function uebungsKarte(uebung) {
     karte.append(el('p', 'ziel', `Wirkt auf: ${uebung.ziel.map(humanisieren).join(', ')}`));
   }
   karte.append(quellenDetails(uebung));
+  const aktionen = el('div', 'karten-aktionen');
+  const abspielKnopf = el('button', 'sekundaer', '▶ Ab hier abspielen');
+  abspielKnopf.type = 'button';
+  abspielKnopf.addEventListener('click', () => oeffnePlayer({ uebungen: playlist, startIndex: index }));
   const ausschlussKnopf = el('button', 'sekundaer', 'Übung ausschließen');
   ausschlussKnopf.type = 'button';
   ausschlussKnopf.addEventListener('click', () => uebungAusschliessen(uebung.id));
-  karte.append(ausschlussKnopf);
+  aktionen.append(abspielKnopf, ausschlussKnopf);
+  karte.append(aktionen);
   return karte;
 }
 
@@ -198,6 +174,11 @@ function renderRoutine() {
   haupt.append(el('p', 'kontext', kontext));
 
   const alle = [...routine.basis, ...routine.rotation];
+  const routineAbspielen = el('button', 'primary', '▶ Routine abspielen');
+  routineAbspielen.type = 'button';
+  routineAbspielen.addEventListener('click', () => oeffnePlayer({ uebungen: alle, startIndex: 0 }));
+  haupt.append(routineAbspielen);
+
   const hinweise = alle.filter((u) => u.hinweis_vorher);
   if (hinweise.length > 0) {
     const box = el('div', 'warnbox');
@@ -211,18 +192,18 @@ function renderRoutine() {
   }
 
   const liste = el('div', 'karten-liste');
-  for (const uebung of alle) {
-    liste.append(uebungsKarte(uebung));
-  }
+  alle.forEach((uebung, index) => {
+    liste.append(uebungsKarte(uebung, alle, index));
+  });
   haupt.append(liste);
 
   if (routine.extras.length > 0) {
     haupt.append(el('h3', 'extras-titel', 'Mikropausen für zwischendurch'));
     haupt.append(el('p', 'kontext', 'Diese Impulse zählen nicht zum 5-Minuten-Budget.'));
     const extras = el('div', 'karten-liste');
-    for (const uebung of routine.extras) {
-      extras.append(uebungsKarte(uebung));
-    }
+    routine.extras.forEach((uebung, index) => {
+      extras.append(uebungsKarte(uebung, routine.extras, index));
+    });
     haupt.append(extras);
   }
 

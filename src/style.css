@@ -230,3 +230,157 @@ button.sekundaer {
 .botschaft p {
   margin: 0.3rem 0;
 }
+
+button.primary {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+  font-size: 1.05rem;
+  padding: 0.7rem 1.2rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.karten-aktionen {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.player-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--hintergrund);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.player-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.player-zaehler {
+  color: var(--text-schwach);
+  font-weight: 600;
+}
+
+.player-optionen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.player-option {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-schwach);
+}
+
+.player-stop {
+  background: #a33b3b;
+  border-color: #a33b3b;
+  color: #ffffff;
+}
+
+.player-haupt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8rem;
+  max-width: 44rem;
+  width: 100%;
+  margin-inline: auto;
+  padding: 1rem 0;
+}
+
+.player-phase {
+  color: var(--warnung-rand);
+  font-weight: 600;
+  margin: 0;
+  min-height: 1.5rem;
+}
+
+.player-name {
+  font-size: clamp(1.7rem, 6vw, 2.6rem);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.player-timer {
+  font-size: clamp(4rem, 22vw, 7.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--akzent);
+}
+
+.player-balken {
+  height: 10px;
+  background: var(--linien);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.player-balken-innen {
+  height: 100%;
+  background: var(--akzent);
+  width: 0;
+  transition: width 0.2s linear;
+}
+
+.player-dauer {
+  color: var(--text-schwach);
+  font-weight: 600;
+  margin: 0;
+}
+
+.player-hinweis {
+  color: var(--warnung-rand);
+  font-weight: 600;
+  margin: 0;
+}
+
+.player-anleitung {
+  font-size: clamp(1.15rem, 4vw, 1.4rem);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.player-atem {
+  color: var(--text-schwach);
+  font-size: 1.05rem;
+  border-left: 3px solid var(--akzent);
+  padding-left: 0.6rem;
+  margin: 0;
+}
+
+.player-steuerung {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  padding-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.player-knopf {
+  font-size: 1.1rem;
+  padding: 0.8rem 1.4rem;
+}
+
+.player-pause {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+  min-width: 11rem;
+}
