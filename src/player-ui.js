@@ -38,6 +38,7 @@ export function oeffnePlayer({
   onClose = () => {},
 }) {
   const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
+  const zuvorFokussiert = document.activeElement;
   let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
 
@@ -52,11 +53,13 @@ export function oeffnePlayer({
 
   const stummKnopf = el('button', 'player-stumm', stummAktiv ? '🔇 Stumm' : '🔊 Ton an');
   stummKnopf.type = 'button';
+  stummKnopf.setAttribute('aria-pressed', String(stummAktiv));
   stummKnopf.addEventListener('click', () => {
     stummAktiv = !stummAktiv;
     signalgeber.setStumm(stummAktiv);
     onStummChange(stummAktiv);
     stummKnopf.textContent = stummAktiv ? '🔇 Stumm' : '🔊 Ton an';
+    stummKnopf.setAttribute('aria-pressed', String(stummAktiv));
   });
 
   const stopKnopf = el('button', 'player-stop');
@@ -109,6 +112,9 @@ export function oeffnePlayer({
     document.removeEventListener('keydown', tastatur);
     overlay.remove();
     document.body.style.overflow = '';
+    if (zuvorFokussiert && typeof zuvorFokussiert.focus === 'function') {
+      zuvorFokussiert.focus();
+    }
     onClose();
   }
 
@@ -160,7 +166,23 @@ export function oeffnePlayer({
   function tastatur(ereignis) {
     if (ereignis.key === 'Escape') {
       player.stop();
-    } else if (ereignis.key === ' ' && ereignis.target === document.body) {
+      return;
+    }
+    if (ereignis.key === 'Tab') {
+      const fokusierbar = [...overlay.querySelectorAll('button, input')].filter((k) => !k.disabled);
+      if (fokusierbar.length === 0) return;
+      const erstes = fokusierbar[0];
+      const letztes = fokusierbar[fokusierbar.length - 1];
+      if (ereignis.shiftKey && document.activeElement === erstes) {
+        ereignis.preventDefault();
+        letztes.focus();
+      } else if (!ereignis.shiftKey && document.activeElement === letztes) {
+        ereignis.preventDefault();
+        erstes.focus();
+      }
+      return;
+    }
+    if (ereignis.key === ' ' && !['INPUT', 'TEXTAREA'].includes(ereignis.target.tagName)) {
       ereignis.preventDefault();
       player.togglePause();
     }
@@ -174,6 +196,7 @@ export function oeffnePlayer({
 
   const intervall = setInterval(() => player.tick(), 200);
   player.start(startIndex);
+  pauseKnopf.focus();
 
   return { schliessen };
 }
