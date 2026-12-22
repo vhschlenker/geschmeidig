@@ -37,6 +37,7 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, sans-serif;
   line-height: 1.55;
+  overflow-x: hidden;
 }
 
 .kopf h1 {
@@ -268,11 +269,13 @@ button.primary {
   flex-direction: column;
   padding: 1rem;
   overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 .player-kopf {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
   min-height: 3rem;
@@ -281,6 +284,9 @@ button.primary {
 .player-zaehler {
   color: var(--text-schwach);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .player-optionen {
@@ -380,7 +386,7 @@ button.primary {
 
 .player-steuerung {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 0.6rem;
   padding-bottom: 1rem;
 }
@@ -393,6 +399,7 @@ button.primary {
   font-size: 1.05rem;
   padding: 0.8rem 0.6rem;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .player-pause {
@@ -456,4 +463,16 @@ button.primary {
   .player-knopf {
     font-size: 0.95rem;
   }
+}
+
+.player-knopf span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-haupt,
+.player-name,
+.player-anleitung,
+.player-timer {
+  max-width: 100%;
 }
