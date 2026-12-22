@@ -7,8 +7,17 @@ import { POSITION_LABEL, formatUhrzeit, humanisieren } from './labels.js';
 import { Player } from './player.js';
 import { erstelleSignalgeber } from './sound.js';
 
-export function oeffnePlayer({ uebungen, startIndex = 0, onClose = () => {} }) {
-  const signalgeber = erstelleSignalgeber();
+export function oeffnePlayer({
+  uebungen,
+  startIndex = 0,
+  toene = {},
+  sprache = false,
+  stumm = false,
+  onStummChange = () => {},
+  onClose = () => {},
+}) {
+  const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
+  let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
 
   const overlay = el('div', 'player-overlay');
@@ -20,22 +29,18 @@ export function oeffnePlayer({ uebungen, startIndex = 0, onClose = () => {} }) {
   const zaehler = el('span', 'player-zaehler');
   const optionen = el('div', 'player-optionen');
 
-  const tonLabel = el('label', 'player-option');
-  const tonCheckbox = el('input');
-  tonCheckbox.type = 'checkbox';
-  tonCheckbox.checked = true;
-  tonCheckbox.addEventListener('change', () => signalgeber.setTon(tonCheckbox.checked));
-  tonLabel.append(tonCheckbox, el('span', undefined, 'Ton'));
-
-  const spracheLabel = el('label', 'player-option');
-  const spracheCheckbox = el('input');
-  spracheCheckbox.type = 'checkbox';
-  spracheCheckbox.addEventListener('change', () => signalgeber.setSprache(spracheCheckbox.checked));
-  spracheLabel.append(spracheCheckbox, el('span', undefined, 'Ansagen'));
+  const stummKnopf = el('button', 'player-stumm', stummAktiv ? '🔇 Stumm' : '🔊 Ton an');
+  stummKnopf.type = 'button';
+  stummKnopf.addEventListener('click', () => {
+    stummAktiv = !stummAktiv;
+    signalgeber.setStumm(stummAktiv);
+    onStummChange(stummAktiv);
+    stummKnopf.textContent = stummAktiv ? '🔇 Stumm' : '🔊 Ton an';
+  });
 
   const stopKnopf = el('button', 'player-stop', '■ Stop');
   stopKnopf.type = 'button';
-  optionen.append(tonLabel, spracheLabel, stopKnopf);
+  optionen.append(stummKnopf, stopKnopf);
   kopf.append(zaehler, optionen);
 
   const haupt = el('div', 'player-haupt');

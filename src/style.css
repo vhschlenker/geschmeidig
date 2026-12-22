@@ -384,3 +384,31 @@ button.primary {
   color: var(--akzent-text);
   min-width: 11rem;
 }
+
+.ton-einstellungen {
+  border: 1px solid var(--linien);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem 0.8rem;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ton-einstellungen legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0 0.4rem;
+  color: var(--text-schwach);
+}
+
+.ton-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--text-schwach);
+}
+
+.player-stumm {
+  font-size: 0.95rem;
+}

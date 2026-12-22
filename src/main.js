@@ -4,6 +4,7 @@ import { el } from './dom.js';
 import { POSITION_LABEL, TYP_LABEL, humanisieren } from './labels.js';
 import { oeffnePlayer } from './player-ui.js';
 import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
+import { TON_OPTIONEN } from './sound.js';
 import { ladeZustand, speichereZustand } from './storage.js';
 
 const SLOTS = [
@@ -49,6 +50,20 @@ function routineFuerHeute() {
     speichereZustand(zustand);
   }
   return routine;
+}
+
+function playerStarten(playlist, index) {
+  oeffnePlayer({
+    uebungen: playlist,
+    startIndex: index,
+    toene: zustand.toene,
+    sprache: zustand.sprache,
+    stumm: zustand.stumm,
+    onStummChange: (wert) => {
+      zustand.stumm = wert;
+      speichereZustand(zustand);
+    },
+  });
 }
 
 function quellenDetails(uebung) {
@@ -112,7 +127,7 @@ function uebungsKarte(uebung, playlist, index) {
   const aktionen = el('div', 'karten-aktionen');
   const abspielKnopf = el('button', 'sekundaer', '▶ Ab hier abspielen');
   abspielKnopf.type = 'button';
-  abspielKnopf.addEventListener('click', () => oeffnePlayer({ uebungen: playlist, startIndex: index }));
+  abspielKnopf.addEventListener('click', () => playerStarten(playlist, index));
   const ausschlussKnopf = el('button', 'sekundaer', 'Übung ausschließen');
   ausschlussKnopf.type = 'button';
   ausschlussKnopf.addEventListener('click', () => uebungAusschliessen(uebung.id));
@@ -151,6 +166,32 @@ function renderEinstellungen() {
   });
   label.append(checkbox, el('span', undefined, 'Ich habe ein Theraband (für TAG-39)'));
   bereich.append(label);
+
+  const tonFieldset = el('fieldset', 'ton-einstellungen');
+  tonFieldset.append(el('legend', undefined, 'Töne & Ansagen (vor dem Start)'));
+  for (const option of TON_OPTIONEN) {
+    const optionsLabel = el('label', 'ton-option');
+    const tonCheckbox = el('input');
+    tonCheckbox.type = 'checkbox';
+    tonCheckbox.checked = zustand.toene[option.key] !== false;
+    tonCheckbox.addEventListener('change', () => {
+      zustand.toene = { ...zustand.toene, [option.key]: tonCheckbox.checked };
+      speichereZustand(zustand);
+    });
+    optionsLabel.append(tonCheckbox, el('span', undefined, option.label));
+    tonFieldset.append(optionsLabel);
+  }
+  const spracheLabel = el('label', 'ton-option');
+  const spracheCheckbox = el('input');
+  spracheCheckbox.type = 'checkbox';
+  spracheCheckbox.checked = zustand.sprache;
+  spracheCheckbox.addEventListener('change', () => {
+    zustand.sprache = spracheCheckbox.checked;
+    speichereZustand(zustand);
+  });
+  spracheLabel.append(spracheCheckbox, el('span', undefined, 'Sprachansagen (Übungen vorlesen)'));
+  tonFieldset.append(spracheLabel);
+  bereich.append(tonFieldset);
 }
 
 function renderRoutine() {
@@ -176,7 +217,7 @@ function renderRoutine() {
   const alle = [...routine.basis, ...routine.rotation];
   const routineAbspielen = el('button', 'primary', '▶ Routine abspielen');
   routineAbspielen.type = 'button';
-  routineAbspielen.addEventListener('click', () => oeffnePlayer({ uebungen: alle, startIndex: 0 }));
+  routineAbspielen.addEventListener('click', () => playerStarten(alle, 0));
   haupt.append(routineAbspielen);
 
   const hinweise = alle.filter((u) => u.hinweis_vorher);
