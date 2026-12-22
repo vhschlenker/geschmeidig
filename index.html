@@ -3,10 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Geschmeidig: kurze Mobilitätsroutinen für Büroalltag, Morgen und Abend – klein, regelmäßig, alltagstauglich."
+    />
     <title>Geschmeidig – Büro-Mobility-Coach</title>
   </head>
   <body>
-    <main id="app"></main>
+    <header class="kopf">
+      <h1>Geschmeidig</h1>
+      <p class="untertitel">
+        Dein Mobilitäts-Coach für den Büroalltag – klein, regelmäßig, alltagstauglich.
+      </p>
+    </header>
+    <nav class="slots" id="slots" aria-label="Tageszeit wählen"></nav>
+    <section class="einstellungen" id="einstellungen" aria-label="Einstellungen"></section>
+    <main id="routine"></main>
+    <section id="ausgeschlossen" aria-label="Ausgeschlossene Übungen"></section>
+    <footer class="fusszeile" id="fusszeile"></footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
