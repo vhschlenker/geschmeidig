@@ -1,0 +1,17 @@
+{
+  "name": "geschmeidig",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:data && vite",
+    "build": "npm run build:data && vite build",
+    "preview": "vite preview",
+    "build:data": "node scripts/build-data.mjs",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5",
+    "yaml": "^2.9.1"
+  }
+}
