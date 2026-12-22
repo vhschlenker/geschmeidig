@@ -55,23 +55,37 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
   }
 
   const signalToene = {
-    start: () => ton(880, 0.12),
-    countdown: () => ton(660, 0.07, 0, 0.12),
+    start: () => {
+      ton(880, 0.18, 0, 0.25);
+      ton(1318, 0.25, 0.14, 0.22);
+    },
+    countdown: () => ton(660, 0.12, 0, 0.2),
     ende: () => {
-      ton(523, 0.12);
-      ton(784, 0.18, 0.14);
+      ton(523, 0.18, 0, 0.25);
+      ton(784, 0.35, 0.16, 0.25);
     },
-    uebergang: () => ton(440, 0.1),
+    uebergang: () => ton(440, 0.18, 0, 0.22),
     fertig: () => {
-      ton(523, 0.12, 0);
-      ton(659, 0.12, 0.15);
-      ton(784, 0.25, 0.3);
+      ton(523, 0.18, 0, 0.25);
+      ton(659, 0.18, 0.18, 0.25);
+      ton(784, 0.4, 0.36, 0.25);
     },
-    pause: () => ton(392, 0.1),
-    fortsetzen: () => ton(587, 0.1),
+    pause: () => ton(392, 0.16, 0, 0.22),
+    fortsetzen: () => ton(587, 0.16, 0, 0.22),
   };
 
   return {
+    entsperren() {
+      // Schaltet den Audio-Kontext innerhalb einer Nutzer-Geste frei und
+      // spielt einen unhörbaren Puffer (übliches Vorgehen bei iOS).
+      const ctx = kontext();
+      if (!ctx || typeof ctx.createBuffer !== 'function') return;
+      const puffer = ctx.createBuffer(1, 1, 22050);
+      const quelle = ctx.createBufferSource();
+      quelle.buffer = puffer;
+      quelle.connect(ctx.destination);
+      quelle.start(0);
+    },
     setStumm(aktiv) {
       stummAktiv = aktiv;
       if (aktiv) this.stopp();
@@ -89,4 +103,26 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     },
   };
+}
+
+// Baut einen kurzen Ansagetext für die Sprachausgabe: Name und Dauer immer,
+// dazu die Anleitung nur bis zu einer Satzgrenze innerhalb des Limits, damit
+// die Ansage nicht länger dauert als die Übung. Atem-Cues kommen dazu, wenn
+// noch genug Platz ist.
+export function ansageTextFuer(uebung, maxZeichen = 220) {
+  let text = `${uebung.name}. ${uebung.dauer}`;
+  const saetze = String(uebung.anleitung ?? '').match(/[^.!?]+[.!?]?/g) ?? [];
+  for (const satz of saetze) {
+    const s = satz.trim();
+    if (!s) continue;
+    if (`${text} ${s}`.length > maxZeichen) break;
+    text += ` ${s}`;
+  }
+  if (uebung.atemrhythmus) {
+    const atem = `Beim Einatmen: ${uebung.atemrhythmus.einatmen}. Beim Ausatmen: ${uebung.atemrhythmus.ausatmen}.`;
+    if (`${text} ${atem}`.length <= maxZeichen + 80) {
+      text += ` ${atem}`;
+    }
+  }
+  return text;
 }
