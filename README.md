@@ -47,4 +47,8 @@ Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
   (Dauer aus dem `dauer`-Feld geschätzt), mit Pause, Stop, Zurück und
   Weiter, 5 Sekunden Übergang zwischen den Übungen sowie optionalen
   Signaltönen (WebAudio) und Sprachansagen (SpeechSynthesis, Deutsch)
+- Ton-Einstellungen **vor dem Start**: Im Einstellungsbereich lassen sich
+  die Signale einzeln schalten (Startton, Countdown-Piepser, Endsignal,
+  Übungswechsel, Fertig-Melodie, Pause) sowie Sprachansagen; die Auswahl
+  wird gespeichert. Im Player gibt es zusätzlich einen Stumm-Schalter
 - Zustand (Ausschlüsse, Verlauf, Statistik) lokal im Browser (localStorage)
