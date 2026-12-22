@@ -28,3 +28,10 @@ export function formatUhrzeit(sekunden) {
   const rest = sekunden % 60;
   return `${String(min).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
 }
+
+// Erkennt iOS-Geräte anhand der Browser-Kennung (inkl. iPadOS als "Mac").
+// Der Hardware-Stummschalter selbst ist für Web-Apps nicht abfragbar;
+// deshalb zeigen wir auf iOS einen Hinweis zur Ton-Wiedergabe an.
+export function istIOS(userAgent = '', platform = '', maxTouchPoints = 0) {
+  return /iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+}
