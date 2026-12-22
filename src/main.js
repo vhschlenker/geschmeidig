@@ -1,7 +1,7 @@
 import './style.css';
 import wissensbasis from './data/wissensbasis.json';
 import { el } from './dom.js';
-import { POSITION_LABEL, TYP_LABEL, humanisieren } from './labels.js';
+import { POSITION_LABEL, TYP_LABEL, humanisieren, istIOS } from './labels.js';
 import { oeffnePlayer } from './player-ui.js';
 import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
 import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
@@ -232,6 +232,16 @@ function renderEinstellungen() {
     setTimeout(() => geber.signal('ende'), 600);
   });
   tonFieldset.append(testKnopf);
+
+  if (istIOS(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)) {
+    tonFieldset.append(
+      el(
+        'p',
+        'meta ton-ios-hinweis',
+        'iPhone/iPad: Bei aktiviertem Stummschalter an der Gehäuseseite bleiben die Signaltöne stumm – Sprachansagen funktionieren trotzdem. Prüfe das mit dem Testton.',
+      ),
+    );
+  }
 
   bereich.append(tonFieldset);
 }
