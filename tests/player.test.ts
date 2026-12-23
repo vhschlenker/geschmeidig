@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Player } from '../src/player.ts';
+import type { PlayerOptionen } from '../src/player.ts';
+import type { Uebung } from '../src/types.ts';
 
 function testUebungen() {
   return [
@@ -10,7 +12,7 @@ function testUebungen() {
   ];
 }
 
-function testPlayer(optionen = {}) {
+function testPlayer(optionen: Partial<PlayerOptionen> = {}) {
   let zeit = 1_000_000;
   const signale = [];
   const snapshots = [];
@@ -132,6 +134,65 @@ test('Stop beendet die Wiedergabe sofort', () => {
   assert.equal(player.snapshot().status, 'beendet');
   vorspulen(10_000);
   player.tick();
+  assert.equal(player.snapshot().status, 'beendet');
+});
+
+test('Countdown meldet eine beendete Übung genau einmal', () => {
+  const beendet: string[] = [];
+  const { player, vorspulen } = testPlayer({
+    onUebungBeendet: (uebung: Uebung) => beendet.push(uebung.id),
+  });
+  player.start();
+  vorspulen(30_000);
+  player.tick();
+  assert.deepEqual(beendet, ['A']);
+  vorspulen(5_000);
+  player.tick();
+  assert.deepEqual(beendet, ['A']);
+});
+
+test('Weiter meldet die Übung, der Übergangswechsel jedoch nicht erneut', () => {
+  const beendet: string[] = [];
+  const { player } = testPlayer({
+    onUebungBeendet: (uebung: Uebung) => beendet.push(uebung.id),
+  });
+  player.start();
+  player.weiter();
+  assert.deepEqual(beendet, ['A']);
+  player.weiter();
+  assert.deepEqual(beendet, ['A']);
+  assert.equal(player.snapshot().uebung.id, 'B');
+});
+
+test('Stop und Zurück melden keine beendete Übung', () => {
+  const beendet: string[] = [];
+  const { player } = testPlayer({
+    onUebungBeendet: (uebung: Uebung) => beendet.push(uebung.id),
+  });
+  player.start();
+  player.zurueck();
+  player.stop();
+  assert.deepEqual(beendet, []);
+});
+
+test('Ab hier abspielen meldet nur Übungen ab dem Startindex', () => {
+  const beendet: string[] = [];
+  const { player } = testPlayer({
+    onUebungBeendet: (uebung: Uebung) => beendet.push(uebung.id),
+  });
+  player.start(1);
+  player.weiter();
+  assert.deepEqual(beendet, ['B']);
+});
+
+test('Auch die letzte Übung wird vor dem Fertig-Signal gemeldet', () => {
+  const beendet: string[] = [];
+  const { player } = testPlayer({
+    onUebungBeendet: (uebung: Uebung) => beendet.push(uebung.id),
+  });
+  player.start(2);
+  player.weiter();
+  assert.deepEqual(beendet, ['C']);
   assert.equal(player.snapshot().status, 'beendet');
 });
 

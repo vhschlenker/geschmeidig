@@ -25,6 +25,7 @@ export interface PlayerOptionen {
   now?: () => number;
   onUpdate?: (snapshot: PlayerSnapshot) => void;
   onSignal?: (art: SignalArt) => void;
+  onUebungBeendet?: (uebung: Uebung, index: number) => void;
   uebergangSekunden?: number;
 }
 
@@ -33,6 +34,7 @@ export class Player {
   private readonly now: () => number;
   private readonly onUpdate: (snapshot: PlayerSnapshot) => void;
   private readonly onSignal: (art: SignalArt) => void;
+  private readonly onUebungBeendet: (uebung: Uebung, index: number) => void;
   private readonly uebergangSekunden: number;
   private status: PlayerStatus = 'bereit';
   private index = 0;
@@ -46,6 +48,7 @@ export class Player {
     now = () => Date.now(),
     onUpdate = () => {},
     onSignal = () => {},
+    onUebungBeendet = () => {},
     uebergangSekunden = UEBERGANG_SEKUNDEN,
   }: PlayerOptionen) {
     if (!uebungen || uebungen.length === 0) {
@@ -55,6 +58,7 @@ export class Player {
     this.now = now;
     this.onUpdate = onUpdate;
     this.onSignal = onSignal;
+    this.onUebungBeendet = onUebungBeendet;
     this.uebergangSekunden = uebergangSekunden;
   }
 
@@ -82,6 +86,10 @@ export class Player {
 
   #emit(): void {
     this.onUpdate(this.snapshot());
+  }
+
+  #uebungBeenden(): void {
+    this.onUebungBeendet(this.uebungen[this.index], this.index);
   }
 
   snapshot(): PlayerSnapshot {
@@ -114,6 +122,7 @@ export class Player {
 
   #phaseAbschliessen(): void {
     if (this.phase === 'uebung') {
+      this.#uebungBeenden();
       this.onSignal('ende');
       if (this.index >= this.uebungen.length - 1) {
         this.onSignal('fertig');
@@ -143,6 +152,7 @@ export class Player {
   weiter(): void {
     if (this.status !== 'aktiv' && this.status !== 'pausiert') return;
     if (this.phase === 'uebung') {
+      this.#uebungBeenden();
       if (this.index >= this.uebungen.length - 1) {
         this.onSignal('fertig');
         this.stop();

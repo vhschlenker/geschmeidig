@@ -47,6 +47,7 @@ interface PlayerUiOptionen {
   sprache?: boolean;
   stumm?: boolean;
   onStummChange?: (wert: boolean) => void;
+  onUebungBeendet?: (uebung: Uebung, index: number) => void;
   onClose?: () => void;
 }
 
@@ -57,6 +58,7 @@ export function oeffnePlayer({
   sprache = false,
   stumm = false,
   onStummChange = () => {},
+  onUebungBeendet = () => {},
   onClose = () => {},
 }: PlayerUiOptionen): { schliessen: () => void } {
   const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
@@ -128,6 +130,7 @@ export function oeffnePlayer({
     uebungen,
     onSignal: (art) => signalgeber.signal(art),
     onUpdate: (s) => aktualisiere(s),
+    onUebungBeendet,
   });
 
   function schliessen(): void {

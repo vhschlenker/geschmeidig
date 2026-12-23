@@ -47,17 +47,17 @@ function routineFuerHeute(): RoutineSelection {
 }
 
 function playerStarten(playlist: Uebung[], index: number, routine: RoutineSelection | null = null): void {
-  if (routine) {
-    const abgespieltIds = playlist.slice(index).map((u) => u.id);
-    zustand = abspielRegistrieren(zustand, wissensbasis, routine, abgespieltIds);
-    speichereZustand(zustand);
-  }
   oeffnePlayer({
     uebungen: playlist,
     startIndex: index,
     toene: zustand.toene,
     sprache: zustand.sprache,
     stumm: zustand.stumm,
+    onUebungBeendet: (uebung) => {
+      if (!routine) return;
+      zustand = abspielRegistrieren(zustand, wissensbasis, routine, [uebung.id]);
+      speichereZustand(zustand);
+    },
     onStummChange: (wert) => {
       zustand.stumm = wert;
       speichereZustand(zustand);
