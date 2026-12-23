@@ -19,7 +19,9 @@ npm run build    # Daten konvertieren + Produktions-Build nach dist/
 - `data/wissensbasis.yaml` ist die einzige inhaltliche Quelle (72 Übungen,
   22 Quellen, Routinen-Logik, Sicherheitshinweise, Kernbotschaften).
 - `scripts/build-data.mjs` validiert beim Build: eindeutige IDs, bekannte
-  Quellen-Referenzen, bekannte Übungs-IDs in den Routinen und die Übungsanzahl.
+  Quellen-Referenzen, bekannte Übungs-IDs in den Routinen, die Übungsanzahl,
+  `platzbedarf`-Werte gegen das Vokabular aus `meta.platzbedarf_werte` sowie
+  die Büro-Eignung aller Übungen im Tagsüber-Slot.
 - Alle Anleitungs-, Hinweis- und Botschafter-Texte sind eigenständige
   Formulierungen. Die genannten Quellen dienen nur als Nachweis; Bewegungen
   selbst sind nicht schutzfähig. Eigene Grafiken verwenden.
