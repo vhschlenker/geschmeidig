@@ -11,11 +11,22 @@ Voraussetzung ist Node 26 LTS.
 
 ```bash
 npm install
-npm run dev       # Daten konvertieren + Dev-Server
-npm test          # Unit-Tests mit node:test
-npm run typecheck # Strikter Typecheck von src/ und vite.config.ts
-npm run build     # Daten konvertieren + Produktions-Build nach dist/
+npx playwright install --with-deps chromium # einmalig für Browser-Tests
+npm run dev        # Daten konvertieren + Dev-Server
+npm test           # Unit-Tests mit node:test
+npm run typecheck  # App, Tests, Skripte und Vite-Konfigurationen prüfen
+npm run test:e2e   # Browser-Abläufe mit Playwright auf 127.0.0.1
+npm run build      # Daten konvertieren + Produktions-Build nach dist/
 ```
+
+## Zustand und Statistik
+
+- Der Nutzerzustand liegt versioniert unter `geschmeidig.v2` im localStorage;
+  ein vorhandener `geschmeidig.v1`-Stand wird beim ersten Laden migriert.
+- Der Verlauf wird auf die letzten 90 Kalendertage begrenzt. Die kumulierten
+  Zähler für die gleichmäßige Rotation bleiben darüber hinaus erhalten.
+- Registriert wird eine Übung beim Verlassen nach vorn – durch Countdown oder
+  „Weiter“. „Stop“ und „Zurück“ zählen die aktuelle Übung nicht.
 
 ## Datenpflege
 
@@ -33,8 +44,9 @@ npm run build     # Daten konvertieren + Produktions-Build nach dist/
 
 ## Deployment (GitHub Pages)
 
-Der Workflow `.github/workflows/deploy.yml` baut bei jedem Push auf `main` und
-deployed nach GitHub Pages. Einmalig im Repository unter
+Der Workflow `.github/workflows/deploy.yml` führt bei jedem Push auf `main`
+Unit-Tests, Typechecks, Produktions-Build und Playwright-Browser-Tests aus und
+deployed anschließend nach GitHub Pages. Einmalig im Repository unter
 **Settings → Pages → Source** die Option **GitHub Actions** aktivieren.
 Die App liegt dann unter `https://<owner>.github.io/geschmeidig/` (der
 Base-Pfad ist in `vite.config.ts` auf `/geschmeidig/` eingestellt).
@@ -54,6 +66,9 @@ Base-Pfad ist in `vite.config.ts` auf `/geschmeidig/` eingestellt).
   Signaltönen (WebAudio) und gekürzten Sprachansagen (SpeechSynthesis,
   Deutsch; Name, Dauer und Kernaussagen bis zur Satzgrenze, siehe
   `ansageTextFuer` in `src/sound.ts`)
+- Wake Lock hält das Display während des geöffneten Players nach Möglichkeit
+  wach. Browser ohne Unterstützung oder mit abgelehnter Anforderung fallen
+  ohne Fehlermeldung auf die bisherige Darstellung zurück.
 - Ton-Einstellungen **vor dem Start**: Im Einstellungsbereich lassen sich
   die Signale einzeln schalten (Startton, Countdown-Piepser, Endsignal,
   Übungswechsel, Fertig-Melodie, Pause) sowie Sprachansagen; die Auswahl

@@ -19,9 +19,11 @@ TypeScript-Unterstützung von Node.
 
 ```bash
 npm install        # Abhängigkeiten installieren
+npx playwright install --with-deps chromium # einmalig für Browser-Tests
 npm run dev        # Daten konvertieren + Dev-Server
 npm test           # Unit-Tests (node:test, native TypeScript-Ausführung)
-npm run typecheck  # Strikter Typecheck von src/ und vite.config.ts
+npm run typecheck  # App, Tests, Skripte und Vite-Konfigurationen prüfen
+npm run test:e2e   # Browser-Abläufe mit Playwright auf 127.0.0.1
 npm run build      # Daten konvertieren + Produktions-Build nach dist/
 npm run build:data # nur YAML validieren und nach JSON konvertieren
 ```
@@ -44,13 +46,18 @@ npm run build:data # nur YAML validieren und nach JSON konvertieren
 - Sprache: Deutsch für UI-Texte, Commit-Messages und Dokumentation; in der
   App durchgehend Du-Form.
 - Reine Logik ohne DOMzugriff in `src/rotation.ts` und `src/player.ts`,
-  damit sie in Node testbar bleibt; Tests liegen in `tests/` und nutzen
-  `node:test`. Der Player (`src/player.ts`, `src/player-ui.ts`,
+  damit sie in Node testbar bleibt; Unit-Tests liegen in `tests/`, Browser-Tests
+  in `e2e/`. Der Player (`src/player.ts`, `src/player-ui.ts`,
   `src/sound.ts`) spielt Übungen mit Countdown ab; die Dauern schätzt er
   aus dem Freitext-Feld `dauer` – Änderungen an der Schätzung gehören in
   `dauerInSekunden` plus Test.
 - Zustand des Nutzers (Ausschlüsse, Verlauf, Statistik) nur im
-  `localStorage`, kein Backend.
+  `localStorage`, kein Backend. Aktuelles Schema ist Version 2 unter
+  `geschmeidig.v2`; `v1` wird in `src/storage.ts` migriert. Der Verlauf ist
+  auf 90 Tage begrenzt. Schema-Änderungen nur mit Migration und Tests.
+- Wake Lock wird in `src/wake-lock.ts` gekapselt und nur während des
+  geöffneten Players angefordert. Nicht unterstützte oder abgelehnte
+  Anforderungen dürfen die Wiedergabe nicht beeinträchtigen.
 - Keine neuen Abhängigkeiten ohne Rücksprache.
 - Kleine Commits mit einzeiliger deutscher Message. Der Repo-Eigentümer
   wünscht direkte Commits und Pushes auf `main`; Pull Requests sind nicht
