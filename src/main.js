@@ -8,7 +8,7 @@ import { SLOTS, slotDefinition, yamlSlotKey } from './slots.js';
 import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
 import { ladeZustand, speichereZustand } from './storage.js';
 
-let zustand = ladeZustand();
+let zustand = ladeZustand(new Set(wissensbasis.übungen.map((u) => u.id)));
 let aktiverSlot = 'morgens';
 let salzZaehler = 0;
 const routineCache = new Map();
