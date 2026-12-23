@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { STANDARD_TOENE } from '../src/sound.ts';
-import { ladeZustand, speichereZustand } from '../src/storage.ts';
+import { ladeZustand, speichereZustand, SCHEMA_VERSION } from '../src/storage.ts';
+
+const SCHLUESSEL = 'geschmeidig.v2';
+const LEGACY_SCHLUESSEL = 'geschmeidig.v1';
+const HEUTE = '2026-06-15';
 
 function localStorageMock() {
   const speicher = new Map();
@@ -12,9 +16,14 @@ function localStorageMock() {
   };
 }
 
+function speichern(wert: unknown, schluessel = SCHLUESSEL) {
+  localStorage.setItem(schluessel, JSON.stringify(wert));
+}
+
 test('ladeZustand liefert Standardwerte ohne gespeicherte Daten', () => {
   globalThis.localStorage = localStorageMock();
-  const zustand = ladeZustand();
+  const zustand = ladeZustand(null, HEUTE);
+  assert.equal(zustand.version, SCHEMA_VERSION);
   assert.deepEqual(zustand.ausgeschlossen, []);
   assert.equal(zustand.hatBand, false);
   assert.deepEqual(zustand.toene, STANDARD_TOENE);
@@ -24,11 +33,8 @@ test('ladeZustand liefert Standardwerte ohne gespeicherte Daten', () => {
 
 test('Gespeicherte Teilwerte werden mit Standardwerten zusammengeführt', () => {
   globalThis.localStorage = localStorageMock();
-  localStorage.setItem(
-    'geschmeidig.v1',
-    JSON.stringify({ toene: { start: false }, hatBand: true, ausgeschlossen: ['MOR-01'] }),
-  );
-  const zustand = ladeZustand();
+  speichern({ toene: { start: false }, hatBand: true, ausgeschlossen: ['MOR-01'] });
+  const zustand = ladeZustand(null, HEUTE);
   assert.equal(zustand.toene.start, false);
   assert.equal(zustand.toene.ende, true);
   assert.equal(zustand.hatBand, true);
@@ -37,46 +43,50 @@ test('Gespeicherte Teilwerte werden mit Standardwerten zusammengeführt', () => 
 
 test('Ungültiges JSON führt zu Standardwerten', () => {
   globalThis.localStorage = localStorageMock();
-  localStorage.setItem('geschmeidig.v1', '{kaputt');
-  const zustand = ladeZustand();
+  localStorage.setItem(SCHLUESSEL, '{kaputt');
+  const zustand = ladeZustand(null, HEUTE);
   assert.equal(zustand.hatBand, false);
   assert.deepEqual(zustand.toene, STANDARD_TOENE);
 });
 
-test('speichereZustand schreibt einen lesbaren Stand', () => {
+test('speichereZustand schreibt einen lesbaren Stand mit Schemaversion', () => {
   globalThis.localStorage = localStorageMock();
-  const zustand = ladeZustand();
+  const zustand = ladeZustand(null, HEUTE);
   zustand.sprache = true;
-  speichereZustand(zustand);
-  const gespeichert = JSON.parse(localStorage.getItem('geschmeidig.v1'));
+  speichereZustand(zustand, HEUTE);
+  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
   assert.equal(gespeichert.sprache, true);
+  assert.equal(gespeichert.version, SCHEMA_VERSION);
 });
 
-test('Unbekannte Übungs-IDs werden beim Laden verworfen', () => {
+test('Unbekannte Übungs-IDs werden überall beim Laden verworfen', () => {
   globalThis.localStorage = localStorageMock();
-  localStorage.setItem(
-    'geschmeidig.v1',
-    JSON.stringify({ ausgeschlossen: ['MOR-01', 'ALT-99'] }),
-  );
-  const zustand = ladeZustand(new Set(['MOR-01', 'MOR-02']));
+  speichern({
+    ausgeschlossen: ['MOR-01', 'ALT-99'],
+    verlauf: { morgens: { [HEUTE]: ['MOR-01', 'ALT-99'] } },
+    gezeigt: {
+      'MOR-01': { anzahl: 1, zuletzt: HEUTE },
+      'ALT-99': { anzahl: 4, zuletzt: HEUTE },
+    },
+  });
+  const zustand = ladeZustand(new Set(['MOR-01', 'MOR-02']), HEUTE);
   assert.deepEqual(zustand.ausgeschlossen, ['MOR-01']);
+  assert.deepEqual(zustand.verlauf, { morgens: { [HEUTE]: ['MOR-01'] } });
+  assert.deepEqual(zustand.gezeigt, { 'MOR-01': { anzahl: 1, zuletzt: HEUTE } });
 });
 
 test('Falsche Feldtypen führen zu Standardwerten statt zu Abstürzen', () => {
   globalThis.localStorage = localStorageMock();
-  localStorage.setItem(
-    'geschmeidig.v1',
-    JSON.stringify({
-      ausgeschlossen: 'MOR-01',
-      hatBand: 'ja',
-      sprache: 1,
-      stumm: null,
-      toene: { start: 'nein', ende: false },
-      verlauf: { morgens: { '2026-03-02': 'kaputt', '2026-03-03': ['MOR-01'] } },
-      gezeigt: { 'MOR-01': { anzahl: 'viele' }, 'MOR-02': { anzahl: 2, zuletzt: 42 } },
-    }),
-  );
-  const zustand = ladeZustand();
+  speichern({
+    ausgeschlossen: 'MOR-01',
+    hatBand: 'ja',
+    sprache: 1,
+    stumm: null,
+    toene: { start: 'nein', ende: false },
+    verlauf: { morgens: { '2026-03-02': 'kaputt', '2026-03-03': ['MOR-01'] } },
+    gezeigt: { 'MOR-01': { anzahl: 'viele' }, 'MOR-02': { anzahl: 2, zuletzt: 42 } },
+  });
+  const zustand = ladeZustand(null, '2026-03-03');
   assert.deepEqual(zustand.ausgeschlossen, []);
   assert.equal(zustand.hatBand, false);
   assert.equal(zustand.sprache, false);
@@ -89,18 +99,94 @@ test('Falsche Feldtypen führen zu Standardwerten statt zu Abstürzen', () => {
 
 test('Kein Objekt im Speicher führt zu Standardwerten', () => {
   globalThis.localStorage = localStorageMock();
-  localStorage.setItem('geschmeidig.v1', JSON.stringify(['MOR-01']));
-  const zustand = ladeZustand();
+  speichern(['MOR-01']);
+  const zustand = ladeZustand(null, HEUTE);
   assert.deepEqual(zustand.ausgeschlossen, []);
   assert.equal(zustand.hatBand, false);
 });
 
 test('Frischer Zustand teilt keine Referenzen zwischen Aufrufen', () => {
   globalThis.localStorage = localStorageMock();
-  const a = ladeZustand();
-  const b = ladeZustand();
-  a.verlauf.morgens = { '2026-03-02': ['MOR-01'] };
+  const a = ladeZustand(null, HEUTE);
+  const b = ladeZustand(null, HEUTE);
+  a.verlauf.morgens = { [HEUTE]: ['MOR-01'] };
   a.ausgeschlossen.push('MOR-01');
   assert.deepEqual(b.verlauf, {});
   assert.deepEqual(b.ausgeschlossen, []);
+});
+
+test('Legacy-Zustand wird migriert und unter dem neuen Schlüssel gespeichert', () => {
+  globalThis.localStorage = localStorageMock();
+  speichern(
+    {
+      hatBand: true,
+      ausgeschlossen: ['MOR-01'],
+      verlauf: { morgens: { [HEUTE]: ['MOR-01'] } },
+    },
+    LEGACY_SCHLUESSEL,
+  );
+  const zustand = ladeZustand(null, HEUTE);
+  assert.equal(zustand.version, SCHEMA_VERSION);
+  assert.equal(zustand.hatBand, true);
+  assert.deepEqual(zustand.ausgeschlossen, ['MOR-01']);
+  assert.equal(localStorage.getItem(LEGACY_SCHLUESSEL), null);
+  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
+  assert.equal(gespeichert.version, SCHEMA_VERSION);
+  assert.equal(gespeichert.hatBand, true);
+});
+
+test('Verlauf behält genau die letzten 90 Kalendertage einschließlich heute', () => {
+  globalThis.localStorage = localStorageMock();
+  speichern({
+    verlauf: {
+      morgens: {
+        '2026-03-17': ['MOR-01'],
+        '2026-03-18': ['MOR-01'],
+        [HEUTE]: ['MOR-02'],
+        '2026-06-16': ['MOR-03'],
+        kaputt: ['MOR-01'],
+      },
+    },
+  });
+  const zustand = ladeZustand(null, HEUTE);
+  assert.deepEqual(zustand.verlauf, {
+    morgens: {
+      '2026-03-18': ['MOR-01'],
+      [HEUTE]: ['MOR-02'],
+    },
+  });
+});
+
+test('Auch das Speichern entfernt abgelaufene Verlaufseinträge', () => {
+  globalThis.localStorage = localStorageMock();
+  const zustand = ladeZustand(null, HEUTE);
+  zustand.verlauf = {
+    morgens: {
+      '2020-01-01': ['MOR-01'],
+      [HEUTE]: ['MOR-02'],
+    },
+  };
+  speichereZustand(zustand, HEUTE);
+  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
+  assert.deepEqual(gespeichert.verlauf, { morgens: { [HEUTE]: ['MOR-02'] } });
+});
+
+test('Kumulierte Statistik bleibt trotz altem Zuletzt-Datum erhalten', () => {
+  globalThis.localStorage = localStorageMock();
+  speichern({
+    gezeigt: { 'MOR-01': { anzahl: 5, zuletzt: '2020-01-01' } },
+  });
+  const zustand = ladeZustand(null, HEUTE);
+  assert.deepEqual(zustand.gezeigt, { 'MOR-01': { anzahl: 5, zuletzt: '2020-01-01' } });
+});
+
+test('Eine zukünftige Schemaversion wird weder gelesen noch überschrieben', () => {
+  globalThis.localStorage = localStorageMock();
+  speichern({ version: SCHEMA_VERSION + 1, hatBand: true });
+  const roh = localStorage.getItem(SCHLUESSEL);
+  const zustand = ladeZustand(null, HEUTE);
+  assert.equal(zustand.version, SCHEMA_VERSION + 1);
+  assert.equal(zustand.hatBand, false);
+  speichereZustand(zustand, HEUTE);
+  assert.equal(localStorage.getItem(SCHLUESSEL), roh);
 });

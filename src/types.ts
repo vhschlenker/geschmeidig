@@ -107,6 +107,7 @@ export interface GezeigtEintrag {
 export type Gezeigt = Record<string, GezeigtEintrag>;
 
 export interface NutzerZustand {
+  version: number;
   ausgeschlossen: string[];
   hatBand: boolean;
   verlauf: Verlauf;
