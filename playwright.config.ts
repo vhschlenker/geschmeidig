@@ -10,7 +10,7 @@ export default defineConfig({
     headless: true,
   },
   webServer: {
-    command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4173 --strictPort',
+    command: 'node node_modules/vite/bin/vite.js --config vite.e2e.config.ts --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173/geschmeidig/',
     reuseExistingServer: !process.env.CI,
   },

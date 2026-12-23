@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["scripts", "tests", "e2e", "playwright.config.ts", "vite.config.ts"]
+  "include": ["scripts", "tests", "e2e", "playwright.config.ts", "vite.config.ts", "vite.e2e.config.ts"]
 }
