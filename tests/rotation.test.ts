@@ -9,7 +9,7 @@ import {
   routineRegistrieren,
   vortagISO,
   waehleRoutine,
-} from '../src/rotation.js';
+} from '../src/rotation.ts';
 
 const wissensbasis = parse(
   readFileSync(new URL('../data/wissensbasis.yaml', import.meta.url), 'utf8'),

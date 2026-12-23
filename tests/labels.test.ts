@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatUhrzeit, humanisieren, istIOS } from '../src/labels.js';
+import { formatUhrzeit, humanisieren, istIOS } from '../src/labels.ts';
 
 test('istIOS erkennt iPhone, iPad und iPadOS', () => {
   assert.equal(istIOS('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', 'iPhone', 5), true);

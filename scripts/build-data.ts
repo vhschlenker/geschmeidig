@@ -1,16 +1,17 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parse } from 'yaml';
+import type { Platzbedarf, Wissensbasis } from '../src/types.ts';
 
 const yamlUrl = new URL('../data/wissensbasis.yaml', import.meta.url);
 const jsonUrl = new URL('../src/data/wissensbasis.json', import.meta.url);
 
-const data = parse(await readFile(yamlUrl, 'utf8'));
-const errors = [];
+const data = parse(await readFile(yamlUrl, 'utf8')) as Wissensbasis;
+const errors: string[] = [];
 
-const quellenKeys = new Set(Object.keys(data.quellen));
-const uebungIds = new Set();
-const platzbedarfWerte = new Set(data.meta.platzbedarf_werte ?? []);
-const ARBEITSPLATZ_WERTE = ['am_arbeitsplatz', 'vorplatz', 'raum'];
+const quellenKeys = new Set<string>(Object.keys(data.quellen));
+const uebungIds = new Set<string>();
+const platzbedarfWerte = new Set<Platzbedarf>(data.meta.platzbedarf_werte ?? []);
+const ARBEITSPLATZ_WERTE: Platzbedarf[] = ['am_arbeitsplatz', 'vorplatz', 'raum'];
 
 for (const uebung of data.übungen) {
   if (uebungIds.has(uebung.id)) {
@@ -48,7 +49,7 @@ if (data.übungen.length !== data.meta.anzahl_uebungen) {
 }
 
 // Invariante: Übungen, die nur "boden"/"bett" brauchen, gehören nie in den
-// Tagsüber-Slot (spiegelt istFuerBueroGeeignet aus src/rotation.js).
+// Tagsüber-Slot (spiegelt istFuerBueroGeeignet aus src/rotation.ts).
 const tagsueber = data.routinen['tagsüber'];
 if (tagsueber) {
   const ids = [

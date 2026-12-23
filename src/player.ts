@@ -1,18 +1,53 @@
 // Zeitlogik des Übungs-Players: Countdown pro Übung, Übergangsphasen,
 // Pause und Navigation. Bewusst ohne DOM, damit sie in Node testbar ist.
 
-import { dauerInSekunden } from './rotation.js';
+import { dauerInSekunden } from './rotation.ts';
+import type { SignalArt, Uebung } from './types.ts';
 
 export const UEBERGANG_SEKUNDEN = 5;
 
+export type PlayerStatus = 'bereit' | 'aktiv' | 'pausiert' | 'beendet';
+export type PlayerPhase = 'uebung' | 'uebergang';
+
+export interface PlayerSnapshot {
+  status: PlayerStatus;
+  index: number;
+  phase: PlayerPhase;
+  uebung: Uebung;
+  naechsteUebung: Uebung | undefined;
+  verbleibendSekunden: number;
+  dauerSekunden: number;
+  anzahl: number;
+}
+
+export interface PlayerOptionen {
+  uebungen: Uebung[];
+  now?: () => number;
+  onUpdate?: (snapshot: PlayerSnapshot) => void;
+  onSignal?: (art: SignalArt) => void;
+  uebergangSekunden?: number;
+}
+
 export class Player {
+  private readonly uebungen: Uebung[];
+  private readonly now: () => number;
+  private readonly onUpdate: (snapshot: PlayerSnapshot) => void;
+  private readonly onSignal: (art: SignalArt) => void;
+  private readonly uebergangSekunden: number;
+  private status: PlayerStatus = 'bereit';
+  private index = 0;
+  private phase: PlayerPhase = 'uebung';
+  private restMs = 0;
+  private endAt = 0;
+  private letzteCountdownSekunde: number | null = null;
+
   constructor({
     uebungen,
     now = () => Date.now(),
     onUpdate = () => {},
     onSignal = () => {},
     uebergangSekunden = UEBERGANG_SEKUNDEN,
-  }) {
+  }: PlayerOptionen) {
     if (!uebungen || uebungen.length === 0) {
       throw new Error('Player benötigt mindestens eine Übung');
     }
@@ -21,28 +56,22 @@ export class Player {
     this.onUpdate = onUpdate;
     this.onSignal = onSignal;
     this.uebergangSekunden = uebergangSekunden;
-    this.status = 'bereit';
-    this.index = 0;
-    this.phase = 'uebung';
-    this.restMs = 0;
-    this.endAt = 0;
-    this.letzteCountdownSekunde = null;
   }
 
-  start(index = 0) {
+  start(index = 0): void {
     this.index = Math.min(Math.max(index, 0), this.uebungen.length - 1);
     this.status = 'aktiv';
     this.#startePhase('uebung');
   }
 
-  #dauerAktuellMs() {
+  #dauerAktuellMs(): number {
     if (this.phase === 'uebung') {
       return dauerInSekunden(this.uebungen[this.index].dauer) * 1000;
     }
     return this.uebergangSekunden * 1000;
   }
 
-  #startePhase(phase) {
+  #startePhase(phase: PlayerPhase): void {
     this.phase = phase;
     this.restMs = this.#dauerAktuellMs();
     this.endAt = this.now() + this.restMs;
@@ -51,11 +80,11 @@ export class Player {
     this.#emit();
   }
 
-  #emit() {
+  #emit(): void {
     this.onUpdate(this.snapshot());
   }
 
-  snapshot() {
+  snapshot(): PlayerSnapshot {
     return {
       status: this.status,
       index: this.index,
@@ -68,7 +97,7 @@ export class Player {
     };
   }
 
-  tick() {
+  tick(): void {
     if (this.status !== 'aktiv') return;
     this.restMs = this.endAt - this.now();
     if (this.restMs <= 0) {
@@ -83,7 +112,7 @@ export class Player {
     this.#emit();
   }
 
-  #phaseAbschliessen() {
+  #phaseAbschliessen(): void {
     if (this.phase === 'uebung') {
       this.onSignal('ende');
       if (this.index >= this.uebungen.length - 1) {
@@ -98,7 +127,7 @@ export class Player {
     this.#startePhase('uebung');
   }
 
-  togglePause() {
+  togglePause(): void {
     if (this.status === 'aktiv') {
       this.restMs = Math.max(0, this.endAt - this.now());
       this.status = 'pausiert';
@@ -111,7 +140,7 @@ export class Player {
     this.#emit();
   }
 
-  weiter() {
+  weiter(): void {
     if (this.status !== 'aktiv' && this.status !== 'pausiert') return;
     if (this.phase === 'uebung') {
       if (this.index >= this.uebungen.length - 1) {
@@ -126,7 +155,7 @@ export class Player {
     this.#startePhase('uebung');
   }
 
-  zurueck() {
+  zurueck(): void {
     if (this.status !== 'aktiv' && this.status !== 'pausiert') return;
     if (this.phase === 'uebergang' || this.index === 0) {
       this.#startePhase('uebung');
@@ -136,7 +165,7 @@ export class Player {
     this.#startePhase('uebung');
   }
 
-  stop() {
+  stop(): void {
     this.status = 'beendet';
     this.#emit();
   }

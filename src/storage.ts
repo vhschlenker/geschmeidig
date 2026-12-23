@@ -1,10 +1,11 @@
 // Persistenz des Nutzer-Zustands im localStorage des Browsers.
 
-import { STANDARD_TOENE } from './sound.js';
+import { STANDARD_TOENE } from './sound.ts';
+import type { Gezeigt, NutzerZustand, TonKey, Verlauf } from './types.ts';
 
 const SCHLUESSEL = 'geschmeidig.v1';
 
-function frischerZustand() {
+function frischerZustand(): NutzerZustand {
   return {
     ausgeschlossen: [],
     hatBand: false,
@@ -16,20 +17,20 @@ function frischerZustand() {
   };
 }
 
-function istObjekt(wert) {
+function istObjekt(wert: unknown): wert is Record<string, unknown> {
   return typeof wert === 'object' && wert !== null && !Array.isArray(wert);
 }
 
-function istStringArray(wert) {
+function istStringArray(wert: unknown): wert is string[] {
   return Array.isArray(wert) && wert.every((eintrag) => typeof eintrag === 'string');
 }
 
-function validiereVerlauf(wert) {
+function validiereVerlauf(wert: unknown): Verlauf {
   if (!istObjekt(wert)) return {};
-  const verlauf = {};
+  const verlauf: Verlauf = {};
   for (const [slot, tage] of Object.entries(wert)) {
     if (!istObjekt(tage)) continue;
-    const gueltigeTage = {};
+    const gueltigeTage: Record<string, string[]> = {};
     for (const [datum, ids] of Object.entries(tage)) {
       if (istStringArray(ids)) gueltigeTage[datum] = ids;
     }
@@ -38,9 +39,9 @@ function validiereVerlauf(wert) {
   return verlauf;
 }
 
-function validiereGezeigt(wert) {
+function validiereGezeigt(wert: unknown): Gezeigt {
   if (!istObjekt(wert)) return {};
-  const gezeigt = {};
+  const gezeigt: Gezeigt = {};
   for (const [id, eintrag] of Object.entries(wert)) {
     if (!istObjekt(eintrag)) continue;
     if (typeof eintrag.anzahl !== 'number' || eintrag.anzahl < 1) continue;
@@ -54,19 +55,24 @@ function validiereGezeigt(wert) {
 
 // gueltigeUebungsIds: optionaler Set bekannter Übungs-IDs; unbekannte IDs in
 // "ausgeschlossen" werden dann verworfen (z. B. nach Datenpflege umbenannt).
-export function ladeZustand(gueltigeUebungsIds = null) {
+export function ladeZustand(gueltigeUebungsIds: ReadonlySet<string> | null = null): NutzerZustand {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
     if (!roh) return frischerZustand();
-    const geladen = JSON.parse(roh);
+    const geladen: unknown = JSON.parse(roh);
     if (!istObjekt(geladen)) return frischerZustand();
-    const ausgeschlossen = istStringArray(geladen.ausgeschlossen)
-      ? geladen.ausgeschlossen.filter((id) => gueltigeUebungsIds === null || gueltigeUebungsIds.has(id))
+    const gespeicherteAusschluesse = geladen.ausgeschlossen;
+    const ausgeschlossen = istStringArray(gespeicherteAusschluesse)
+      ? gespeicherteAusschluesse.filter(
+          (id) => gueltigeUebungsIds === null || gueltigeUebungsIds.has(id),
+        )
       : [];
     const toene = { ...STANDARD_TOENE };
-    if (istObjekt(geladen.toene)) {
-      for (const key of Object.keys(STANDARD_TOENE)) {
-        if (typeof geladen.toene[key] === 'boolean') toene[key] = geladen.toene[key];
+    const geladeneToene = geladen.toene;
+    if (istObjekt(geladeneToene)) {
+      for (const key of Object.keys(STANDARD_TOENE) as TonKey[]) {
+        const wert = geladeneToene[key];
+        if (typeof wert === 'boolean') toene[key] = wert;
       }
     }
     return {
@@ -84,7 +90,7 @@ export function ladeZustand(gueltigeUebungsIds = null) {
   }
 }
 
-export function speichereZustand(zustand) {
+export function speichereZustand(zustand: NutzerZustand): void {
   try {
     localStorage.setItem(SCHLUESSEL, JSON.stringify(zustand));
   } catch {

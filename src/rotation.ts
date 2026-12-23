@@ -1,8 +1,17 @@
 // Reine Routinen-Logik ohne DOM-Zugriff, damit sie in Node testbar ist.
 
-import { yamlSlotKey } from './slots.js';
+import { yamlSlotKey } from './slots.ts';
+import type {
+  Platzbedarf,
+  RotationsZustand,
+  RoutineRegistry,
+  RoutineSelection,
+  SlotKey,
+  Uebung,
+  Wissensbasis,
+} from './types.ts';
 
-export function hashString(text) {
+export function hashString(text: string): number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -11,7 +20,7 @@ export function hashString(text) {
   return h >>> 0;
 }
 
-export function mulberry32(seed) {
+export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return function () {
     a = (a + 0x6d2b79f5) | 0;
@@ -21,16 +30,16 @@ export function mulberry32(seed) {
   };
 }
 
-function mittelwert(von, bis) {
+function mittelwert(von: string | undefined, bis: string | undefined): number {
   return bis ? (Number(von) + Number(bis)) / 2 : Number(von);
 }
 
 // Grobe Schätzung der Übungsdauer in Sekunden aus dem Freitext-Feld "dauer".
 // Es ist bewusst eine Näherung; die Anzeige labelt die Summe als "ca.".
-export function dauerInSekunden(dauer) {
+export function dauerInSekunden(dauer: string | null | undefined): number {
   if (!dauer) return 30;
   const zeit = dauer.match(/(\d+)(?:\s*-\s*(\d+))?\s*(min|s)/i);
-  let sekunden;
+  let sekunden: number;
   if (zeit) {
     sekunden = mittelwert(zeit[1], zeit[2]);
     if (zeit[3].toLowerCase() === 'min') sekunden *= 60;
@@ -45,32 +54,43 @@ export function dauerInSekunden(dauer) {
   return Math.min(Math.max(Math.round(sekunden), 10), 240);
 }
 
-const ARBEITSPLATZ_WERTE = ['am_arbeitsplatz', 'vorplatz', 'raum'];
+const ARBEITSPLATZ_WERTE: Platzbedarf[] = ['am_arbeitsplatz', 'vorplatz', 'raum'];
 
-export function istFuerBueroGeeignet(uebung) {
+export function istFuerBueroGeeignet(uebung: Uebung): boolean {
   return (uebung.platzbedarf ?? []).some((p) => ARBEITSPLATZ_WERTE.includes(p));
 }
 
-export function vortagISO(datumISO) {
+export function vortagISO(datumISO: string): string {
   const datum = new Date(`${datumISO}T12:00:00Z`);
   datum.setUTCDate(datum.getUTCDate() - 1);
   return datum.toISOString().slice(0, 10);
 }
 
-function rotationsAnzahl(wert, slotKey, datumISO) {
+function rotationsAnzahl(wert: number | string | undefined, slotKey: SlotKey, datumISO: string): number {
   if (typeof wert === 'number') return wert;
-  const treffer = String(wert ?? '1').match(/(\d+)\s*-\s*(\d+)/);
-  if (!treffer) return Number.parseInt(wert, 10) || 1;
+  const text = String(wert ?? '1');
+  const treffer = text.match(/(\d+)\s*-\s*(\d+)/);
+  if (!treffer) return Number.parseInt(text, 10) || 1;
   const random = mulberry32(hashString(`${datumISO}:${slotKey}:anzahl`));
   const min = Number(treffer[1]);
   const max = Number(treffer[2]);
   return min + Math.floor(random() * (max - min + 1));
 }
 
+export interface RoutineOptionen {
+  salz?: string;
+}
+
 // Wählt die Routine für einen Slot und ein Datum aus.
 // zustand: { ausgeschlossen: [], hatBand: bool, verlauf: {}, gezeigt: {} }
 // optionen.salz variiert den Seed (z. B. für "neu würfeln").
-export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, optionen = {}) {
+export function waehleRoutine(
+  wissensbasis: Wissensbasis,
+  slotKey: SlotKey,
+  datumISO: string,
+  zustand: RotationsZustand = {},
+  optionen: RoutineOptionen = {},
+): RoutineSelection {
   const ausgeschlossen = new Set(zustand.ausgeschlossen ?? []);
   const hatBand = zustand.hatBand ?? false;
   const verlauf = zustand.verlauf ?? {};
@@ -80,13 +100,15 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
   const routine = wissensbasis.routinen[yamlSlotKey(slotKey)];
   const budget = (routine.budget_min ?? 5) * 60;
 
-  let basisIds;
-  let poolIds;
-  let anzahl;
-  let extraIds = [];
+  let basisIds: string[];
+  let poolIds: string[];
+  let anzahl: number;
+  let extraIds: string[] = [];
   if (slotKey === 'bett') {
+    const modusBett = routine.modus_bett;
+    if (!modusBett) throw new Error('Bett-Modus fehlt in der Morgen-Routine');
     basisIds = [];
-    poolIds = routine.modus_bett.pool;
+    poolIds = modusBett.pool;
     anzahl = Number.POSITIVE_INFINITY;
   } else {
     basisIds = routine.basis ?? [];
@@ -95,7 +117,10 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
     extraIds = (routine.zusatz_nicht_budgetpflichtig ?? []).filter((id) => !ausgeschlossen.has(id));
   }
 
-  const basis = basisIds.filter((id) => !ausgeschlossen.has(id)).map((id) => uebungen.get(id));
+  const basis = basisIds
+    .filter((id) => !ausgeschlossen.has(id))
+    .map((id) => uebungen.get(id))
+    .filter((u): u is Uebung => u !== undefined);
   const vortagIds = new Set(verlauf[slotKey]?.[vortagISO(datumISO)] ?? []);
   const random = mulberry32(hashString(`${datumISO}:${slotKey}:${salz}`));
 
@@ -103,7 +128,7 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
     .filter((id) => !ausgeschlossen.has(id) && !basisIds.includes(id))
     .filter((id) => !extraIds.includes(id))
     .map((id) => uebungen.get(id))
-    .filter((u) => u !== undefined)
+    .filter((u): u is Uebung => u !== undefined)
     .filter((u) => u.equipment !== 'theraband' || hatBand)
     .filter((u) => slotKey !== 'tagsueber' || istFuerBueroGeeignet(u))
     .map((u) => ({ u, zufall: random() }))
@@ -121,7 +146,7 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
   const ohneVortag = pool.filter((e) => !vortagIds.has(e.u.id));
   const kandidaten = ohneVortag.length > 0 ? ohneVortag : pool;
 
-  const rotation = [];
+  const rotation: Uebung[] = [];
   let sekunden = basis.reduce((summe, u) => summe + dauerInSekunden(u.dauer), 0);
   for (const eintrag of kandidaten) {
     if (rotation.length >= anzahl) break;
@@ -140,7 +165,7 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
     datum: datumISO,
     basis,
     rotation,
-    extras: extraIds.map((id) => uebungen.get(id)).filter((u) => u !== undefined),
+    extras: extraIds.map((id) => uebungen.get(id)).filter((u): u is Uebung => u !== undefined),
     gesamtSekunden: sekunden,
   };
 }
@@ -148,7 +173,10 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
 // Aktualisiert Verlauf und Statistik nach einer ausgegebenen Routine.
 // Ein erneuter Aufruf für denselben Slot und Tag ersetzt den Eintrag,
 // ohne die Zähler doppelt zu erhöhen.
-export function routineRegistrieren(zustand, routine) {
+export function routineRegistrieren<T extends RotationsZustand>(
+  zustand: T,
+  routine: RoutineRegistry,
+): T {
   const neu = [...routine.basis, ...routine.rotation].map((u) => u.id);
   const vorher = zustand.verlauf?.[routine.slotKey]?.[routine.datum] ?? [];
   const gezeigt = { ...(zustand.gezeigt ?? {}) };
@@ -181,11 +209,16 @@ export function routineRegistrieren(zustand, routine) {
 // Bereits erfasste Übungen desselben Tages bleiben per Union erhalten, damit
 // ein späteres Teil-Abspiel ("Ab hier abspielen") nichts verwirft; doppelte
 // Zählung pro Tag verhindert routineRegistrieren.
-export function abspielRegistrieren(zustand, wissensbasis, routine, abgespieltIds) {
+export function abspielRegistrieren<T extends RotationsZustand>(
+  zustand: T,
+  wissensbasis: Wissensbasis,
+  routine: RoutineRegistry,
+  abgespieltIds: string[],
+): T {
   const vorherIds = zustand.verlauf?.[routine.slotKey]?.[routine.datum] ?? [];
   const ids = [...new Set([...vorherIds, ...abgespieltIds])];
   const nachId = new Map(wissensbasis.übungen.map((u) => [u.id, u]));
-  const liste = ids.map((id) => nachId.get(id)).filter((u) => u !== undefined);
+  const liste = ids.map((id) => nachId.get(id)).filter((u): u is Uebung => u !== undefined);
   return routineRegistrieren(zustand, {
     slotKey: routine.slotKey,
     datum: routine.datum,

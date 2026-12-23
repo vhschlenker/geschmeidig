@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STANDARD_TOENE } from '../src/sound.js';
-import { ladeZustand, speichereZustand } from '../src/storage.js';
+import { STANDARD_TOENE } from '../src/sound.ts';
+import { ladeZustand, speichereZustand } from '../src/storage.ts';
 
 function localStorageMock() {
   const speicher = new Map();

@@ -1,33 +1,44 @@
 import './style.css';
-import wissensbasis from './data/wissensbasis.json';
-import { el } from './dom.js';
-import { POSITION_LABEL, TYP_LABEL, humanisieren, istIOS } from './labels.js';
-import { oeffnePlayer } from './player-ui.js';
-import { hashString, abspielRegistrieren, waehleRoutine } from './rotation.js';
-import { SLOTS, slotDefinition, yamlSlotKey } from './slots.js';
-import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
-import { ladeZustand, speichereZustand } from './storage.js';
+import wissensbasisJson from './data/wissensbasis.json';
+import { el } from './dom.ts';
+import { POSITION_LABEL, TYP_LABEL, humanisieren, istIOS } from './labels.ts';
+import { oeffnePlayer } from './player-ui.ts';
+import { hashString, abspielRegistrieren, waehleRoutine } from './rotation.ts';
+import { SLOTS, slotDefinition, yamlSlotKey } from './slots.ts';
+import { TON_OPTIONEN, erstelleSignalgeber } from './sound.ts';
+import { ladeZustand, speichereZustand } from './storage.ts';
+import type {
+  RoutineSelection,
+  SlotKey,
+  TonFreigaben,
+  TonKey,
+  Uebung,
+  Wissensbasis,
+} from './types.ts';
+
+const wissensbasis = wissensbasisJson as unknown as Wissensbasis;
 
 let zustand = ladeZustand(new Set(wissensbasis.übungen.map((u) => u.id)));
-let aktiverSlot = 'morgens';
+let aktiverSlot: SlotKey = 'morgens';
 let salzZaehler = 0;
-const routineCache = new Map();
+const routineCache = new Map<string, RoutineSelection>();
 
-function heuteISO() {
+function heuteISO(): string {
   const jetzt = new Date();
   const monat = String(jetzt.getMonth() + 1).padStart(2, '0');
   const tag = String(jetzt.getDate()).padStart(2, '0');
   return `${jetzt.getFullYear()}-${monat}-${tag}`;
 }
 
-function minutenAnzeige(sekunden) {
+function minutenAnzeige(sekunden: number): number {
   return Math.max(1, Math.round(sekunden / 60));
 }
 
-function routineFuerHeute() {
+function routineFuerHeute(): RoutineSelection {
   const datum = heuteISO();
   const cacheKey = `${aktiverSlot}:${datum}:${salzZaehler}`;
-  if (routineCache.has(cacheKey)) return routineCache.get(cacheKey);
+  const cached = routineCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const routine = waehleRoutine(wissensbasis, aktiverSlot, datum, zustand, {
     salz: String(salzZaehler),
   });
@@ -35,7 +46,7 @@ function routineFuerHeute() {
   return routine;
 }
 
-function playerStarten(playlist, index, routine = null) {
+function playerStarten(playlist: Uebung[], index: number, routine: RoutineSelection | null = null): void {
   if (routine) {
     const abgespieltIds = playlist.slice(index).map((u) => u.id);
     zustand = abspielRegistrieren(zustand, wissensbasis, routine, abgespieltIds);
@@ -54,7 +65,7 @@ function playerStarten(playlist, index, routine = null) {
   });
 }
 
-function quellenDetails(uebung) {
+function quellenDetails(uebung: Uebung): HTMLDetailsElement {
   const details = el('details', 'quellen');
   const anzahl = uebung.quelle?.length ?? 0;
   details.append(
@@ -76,7 +87,12 @@ function quellenDetails(uebung) {
   return details;
 }
 
-function uebungsKarte(uebung, playlist, index, routine = null) {
+function uebungsKarte(
+  uebung: Uebung,
+  playlist: Uebung[],
+  index: number,
+  routine: RoutineSelection | null = null,
+): HTMLElement {
   const karte = el('article', 'karte');
   const kopf = el('div', 'karten-kopf');
   kopf.append(el('h3', undefined, uebung.name));
@@ -124,7 +140,7 @@ function uebungsKarte(uebung, playlist, index, routine = null) {
 }
 
 function renderSlots() {
-  const nav = document.querySelector('#slots');
+  const nav = document.querySelector('#slots')!;
   nav.replaceChildren();
   for (const slot of SLOTS) {
     const knopf = el('button', slot.key === aktiverSlot ? 'aktiv' : '', slot.label);
@@ -139,7 +155,7 @@ function renderSlots() {
 }
 
 function renderEinstellungen() {
-  const bereich = document.querySelector('#einstellungen');
+  const bereich = document.querySelector('#einstellungen')!;
   bereich.replaceChildren();
   const label = el('label', 'band-option');
   const checkbox = el('input');
@@ -157,7 +173,7 @@ function renderEinstellungen() {
   const tonFieldset = el('fieldset', 'ton-einstellungen');
   tonFieldset.append(el('legend', undefined, 'Töne & Ansagen (vor dem Start)'));
 
-  const tonCheckboxen = [];
+  const tonCheckboxen: { checkbox: HTMLInputElement; key: TonKey | 'sprache' }[] = [];
   const masterKnopf = el('button', 'sekundaer ton-master');
   masterKnopf.type = 'button';
   tonFieldset.append(masterKnopf);
@@ -170,7 +186,7 @@ function renderEinstellungen() {
     masterKnopf.textContent = alleTonAn() ? '🔕 Alle aus' : '🔔 Alle an';
   }
 
-  function tonOptionHinzufuegen(key, labelText) {
+  function tonOptionHinzufuegen(key: TonKey | 'sprache', labelText: string): HTMLInputElement {
     const optionsLabel = el('label', 'ton-option');
     const checkbox = el('input');
     checkbox.type = 'checkbox';
@@ -190,7 +206,9 @@ function renderEinstellungen() {
 
   masterKnopf.addEventListener('click', () => {
     const zielWert = !alleTonAn();
-    zustand.toene = Object.fromEntries(TON_OPTIONEN.map((o) => [o.key, zielWert]));
+    zustand.toene = Object.fromEntries(
+      TON_OPTIONEN.map((o) => [o.key, zielWert]),
+    ) as TonFreigaben;
     zustand.sprache = zielWert;
     for (const eintrag of tonCheckboxen) {
       eintrag.checkbox.checked = zielWert;
@@ -236,14 +254,14 @@ function renderEinstellungen() {
 }
 
 function renderRoutine() {
-  const haupt = document.querySelector('#routine');
+  const haupt = document.querySelector('#routine')!;
   haupt.replaceChildren();
   const routine = routineFuerHeute();
   const datum = heuteISO();
   const yamlSlot = yamlSlotKey(aktiverSlot);
   const slotRoutine = wissensbasis.routinen[yamlSlot];
   const kontext =
-    aktiverSlot === 'bett' ? slotRoutine.modus_bett.beschreibung : slotRoutine.kontext;
+    aktiverSlot === 'bett' ? slotRoutine.modus_bett!.beschreibung : slotRoutine.kontext;
 
   haupt.append(
     el(
@@ -301,7 +319,7 @@ function renderRoutine() {
 }
 
 function renderAusgeschlossen() {
-  const bereich = document.querySelector('#ausgeschlossen');
+  const bereich = document.querySelector('#ausgeschlossen')!;
   bereich.replaceChildren();
   if (zustand.ausgeschlossen.length === 0) return;
   bereich.append(el('h2', undefined, 'Ausgeschlossene Übungen'));
@@ -320,7 +338,7 @@ function renderAusgeschlossen() {
 }
 
 function renderFusszeile() {
-  const fuss = document.querySelector('#fusszeile');
+  const fuss = document.querySelector('#fusszeile')!;
   fuss.replaceChildren();
   const datum = heuteISO();
   const botschaften = wissensbasis.kernbotschaften_für_app;
@@ -342,7 +360,7 @@ function renderFusszeile() {
   );
 }
 
-function uebungAusschliessen(id) {
+function uebungAusschliessen(id: string): void {
   if (!zustand.ausgeschlossen.includes(id)) {
     zustand.ausgeschlossen = [...zustand.ausgeschlossen, id];
   }
@@ -352,7 +370,7 @@ function uebungAusschliessen(id) {
   renderAll();
 }
 
-function uebungWiederAufnehmen(id) {
+function uebungWiederAufnehmen(id: string): void {
   zustand.ausgeschlossen = zustand.ausgeschlossen.filter((eintrag) => eintrag !== id);
   speichereZustand(zustand);
   routineCache.clear();

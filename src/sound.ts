@@ -3,7 +3,14 @@
 // vor dem Start in den Einstellungen einzeln ein- und ausschalten; im
 // Player gibt es zusätzlich einen schnellen Stumm-Schalter.
 
-export const TON_OPTIONEN = [
+import type { SignalArt, TonFreigaben, TonKey, Uebung } from './types.ts';
+
+interface TonOption {
+  key: TonKey;
+  label: string;
+}
+
+export const TON_OPTIONEN: readonly TonOption[] = [
   { key: 'start', label: 'Startton je Übung' },
   { key: 'countdown', label: 'Piepser in den letzten 3 Sekunden' },
   { key: 'ende', label: 'Endsignal je Übung' },
@@ -12,23 +19,44 @@ export const TON_OPTIONEN = [
   { key: 'pause', label: 'Ton bei Pause und Fortsetzen' },
 ];
 
-export const STANDARD_TOENE = Object.fromEntries(TON_OPTIONEN.map((o) => [o.key, true]));
+export const STANDARD_TOENE = Object.fromEntries(
+  TON_OPTIONEN.map((o) => [o.key, true]),
+) as TonFreigaben;
 
-export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false } = {}) {
-  let audioKontext = null;
-  const tonFreigaben = { ...STANDARD_TOENE, ...toene };
+export interface SignalgeberOptionen {
+  toene?: Partial<TonFreigaben>;
+  sprache?: boolean;
+  stumm?: boolean;
+}
+
+export interface Signalgeber {
+  entsperren: () => void;
+  setStumm: (aktiv: boolean) => void;
+  signal: (art: SignalArt) => void;
+  ansage: (text: string) => void;
+  stopp: () => void;
+}
+
+export function erstelleSignalgeber({
+  toene = {},
+  sprache = false,
+  stumm = false,
+}: SignalgeberOptionen = {}): Signalgeber {
+  let audioKontext: AudioContext | null = null;
+  const tonFreigaben: TonFreigaben = { ...STANDARD_TOENE, ...toene };
   const spracheAktiv = sprache;
   let stummAktiv = stumm;
 
-  function kontext() {
-    const AudioContextKlasse = window.AudioContext ?? window.webkitAudioContext;
+  function kontext(): AudioContext | null {
+    const audioWindow = window as typeof window & { webkitAudioContext?: typeof AudioContext };
+    const AudioContextKlasse = window.AudioContext ?? audioWindow.webkitAudioContext;
     if (!AudioContextKlasse) return null;
     if (!audioKontext) audioKontext = new AudioContextKlasse();
     if (audioKontext.state === 'suspended') audioKontext.resume();
     return audioKontext;
   }
 
-  function ton(frequenz, dauerSekunden, verzoegerung = 0, lautstaerke = 0.18) {
+  function ton(frequenz: number, dauerSekunden: number, verzoegerung = 0, lautstaerke = 0.18): void {
     const ctx = kontext();
     if (!ctx) return;
     const oszillator = ctx.createOscillator();
@@ -45,7 +73,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
     oszillator.stop(start + dauerSekunden + 0.05);
   }
 
-  function spreche(text) {
+  function spreche(text: string): void {
     if (!spracheAktiv || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const ansage = new SpeechSynthesisUtterance(text);
@@ -54,7 +82,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
     window.speechSynthesis.speak(ansage);
   }
 
-  const signalToene = {
+  const signalToene: Record<SignalArt, () => void> = {
     start: () => {
       ton(880, 0.18, 0, 0.25);
       ton(1318, 0.25, 0.14, 0.22);
@@ -74,7 +102,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
     fortsetzen: () => ton(587, 0.16, 0, 0.22),
   };
 
-  function stopp() {
+  function stopp(): void {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
@@ -95,7 +123,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
       if (aktiv) stopp();
     },
     signal(art) {
-      const schluessel = art === 'fortsetzen' ? 'pause' : art;
+      const schluessel: TonKey = art === 'fortsetzen' ? 'pause' : art;
       if (stummAktiv || !tonFreigaben[schluessel]) return;
       signalToene[art]?.();
     },
@@ -111,7 +139,10 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
 // dazu die Anleitung nur bis zu einer Satzgrenze innerhalb des Limits, damit
 // die Ansage nicht länger dauert als die Übung. Atem-Cues kommen dazu, wenn
 // noch genug Platz ist.
-export function ansageTextFuer(uebung, maxZeichen = 220) {
+export function ansageTextFuer(
+  uebung: Pick<Uebung, 'name' | 'dauer' | 'anleitung' | 'atemrhythmus'>,
+  maxZeichen = 220,
+): string {
   let text = `${uebung.name}. ${uebung.dauer}`;
   const saetze = String(uebung.anleitung ?? '').match(/[^.!?]+[.!?]?/g) ?? [];
   for (const satz of saetze) {

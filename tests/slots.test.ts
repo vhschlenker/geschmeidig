@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SLOTS, slotDefinition, yamlSlotKey } from '../src/slots.js';
+import { SLOTS, slotDefinition, yamlSlotKey } from '../src/slots.ts';
 
 test('SLOTS enthält alle vier Slots mit eindeutigen Schlüsseln', () => {
   assert.deepEqual(

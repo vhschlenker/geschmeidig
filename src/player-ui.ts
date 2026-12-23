@@ -2,24 +2,26 @@
 // mit Countdown, Fortschrittsbalken und Steuerung (Pause, Stop, Zurück,
 // Weiter) sowie Schaltern für Signaltöne und Sprachansagen.
 
-import { el } from './dom.js';
-import { POSITION_LABEL, formatUhrzeit, humanisieren } from './labels.js';
-import { Player } from './player.js';
-import { ansageTextFuer, erstelleSignalgeber } from './sound.js';
+import { el } from './dom.ts';
+import { POSITION_LABEL, formatUhrzeit, humanisieren } from './labels.ts';
+import { Player } from './player.ts';
+import type { PlayerSnapshot } from './player.ts';
+import { ansageTextFuer, erstelleSignalgeber } from './sound.ts';
+import type { TonFreigaben, Uebung } from './types.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // Schreibzugriffe aufs DOM nur bei tatsächlicher Änderung (der Player tickt
 // alle 200 ms, die meisten Felder bleiben dabei unverändert).
-function setzeText(knoten, text) {
+function setzeText(knoten: HTMLElement, text: string): void {
   if (knoten.textContent !== text) knoten.textContent = text;
 }
 
-function setzeStyle(knoten, eigenschaft, wert) {
+function setzeStyle(knoten: HTMLElement, eigenschaft: 'display' | 'width', wert: string): void {
   if (knoten.style[eigenschaft] !== wert) knoten.style[eigenschaft] = wert;
 }
 
-function icon(pfade) {
+function icon(pfade: string[]): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'player-icon');
@@ -38,6 +40,16 @@ const ICON_PAUSE = ['M7 5h4v14H7z', 'M13 5h4v14h-4z'];
 const ICON_PLAY = ['M8 5v14l11-7z'];
 const ICON_STOP = ['M6 6h12v12H6z'];
 
+interface PlayerUiOptionen {
+  uebungen: Uebung[];
+  startIndex?: number;
+  toene?: Partial<TonFreigaben>;
+  sprache?: boolean;
+  stumm?: boolean;
+  onStummChange?: (wert: boolean) => void;
+  onClose?: () => void;
+}
+
 export function oeffnePlayer({
   uebungen,
   startIndex = 0,
@@ -46,12 +58,12 @@ export function oeffnePlayer({
   stumm = false,
   onStummChange = () => {},
   onClose = () => {},
-}) {
+}: PlayerUiOptionen): { schliessen: () => void } {
   const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
   signalgeber.entsperren();
   let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
-  let letzterPauseZustand = null;
+  let letzterPauseZustand: boolean | null = null;
 
   // Natives dialog mit showModal(): Fokus-Falle, Escape und Fokus-Rückgabe
   // übernimmt der Browser, statt sie hier nachzubauen.
@@ -118,7 +130,7 @@ export function oeffnePlayer({
     onUpdate: (s) => aktualisiere(s),
   });
 
-  function schliessen() {
+  function schliessen(): void {
     clearInterval(intervall);
     signalgeber.stopp();
     document.removeEventListener('keydown', tastatur);
@@ -128,13 +140,14 @@ export function oeffnePlayer({
     onClose();
   }
 
-  function aktualisiere(s) {
+  function aktualisiere(s: PlayerSnapshot): void {
     if (s.status === 'beendet') {
       schliessen();
       return;
     }
     const inUebergang = s.phase === 'uebergang';
     const angezeigt = inUebergang ? s.naechsteUebung : s.uebung;
+    if (!angezeigt) return;
 
     const positionsNummer = inUebergang ? s.index + 2 : s.index + 1;
     setzeText(zaehler, `Übung ${positionsNummer} / ${s.anzahl}`);
@@ -173,15 +186,16 @@ export function oeffnePlayer({
       if (s.status === 'pausiert') {
         signalgeber.ansage('Pausiert.');
       } else if (inUebergang) {
-        signalgeber.ansage(`Gleich: ${s.naechsteUebung.name}`);
+        signalgeber.ansage(`Gleich: ${angezeigt.name}`);
       } else {
         signalgeber.ansage(ansageTextFuer(angezeigt));
       }
     }
   }
 
-  function tastatur(ereignis) {
-    if (ereignis.key === ' ' && !['INPUT', 'TEXTAREA'].includes(ereignis.target.tagName)) {
+  function tastatur(ereignis: KeyboardEvent): void {
+    const tagName = (ereignis.target as HTMLElement | null)?.tagName ?? '';
+    if (ereignis.key === ' ' && !['INPUT', 'TEXTAREA'].includes(tagName)) {
       ereignis.preventDefault();
       player.togglePause();
     }

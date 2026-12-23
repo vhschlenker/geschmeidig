@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ansageTextFuer, erstelleSignalgeber } from '../src/sound.js';
+import { ansageTextFuer, erstelleSignalgeber } from '../src/sound.ts';
 
 function fakeUmgebung() {
   const oszillatoren = [];

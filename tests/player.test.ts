@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Player } from '../src/player.js';
+import { Player } from '../src/player.ts';
 
 function testUebungen() {
   return [
