@@ -8,6 +8,7 @@ import { Player } from './player.ts';
 import type { PlayerSnapshot } from './player.ts';
 import { ansageTextFuer, erstelleSignalgeber } from './sound.ts';
 import type { TonFreigaben, Uebung } from './types.ts';
+import { erstelleWakeLockSteuerung } from './wake-lock.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -125,6 +126,8 @@ export function oeffnePlayer({
   document.body.append(overlay);
   overlay.showModal();
   document.body.style.overflow = 'hidden';
+  const wakeLock = erstelleWakeLockSteuerung(navigator, document);
+  wakeLock.start();
 
   const player = new Player({
     uebungen,
@@ -135,6 +138,7 @@ export function oeffnePlayer({
 
   function schliessen(): void {
     clearInterval(intervall);
+    wakeLock.stop();
     signalgeber.dispose();
     document.removeEventListener('keydown', tastatur);
     if (overlay.open) overlay.close();
