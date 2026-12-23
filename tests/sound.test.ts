@@ -6,6 +6,7 @@ function fakeUmgebung() {
   const oszillatoren = [];
   const ansagen = [];
   let abbrueche = 0;
+  let schliessungen = 0;
   class FakeAudioContext {
     constructor() {
       this.currentTime = 0;
@@ -33,6 +34,11 @@ function fakeUmgebung() {
       };
     }
     resume() {}
+    close() {
+      this.state = 'closed';
+      schliessungen += 1;
+      return Promise.resolve();
+    }
   }
   globalThis.window = {
     AudioContext: FakeAudioContext,
@@ -48,7 +54,7 @@ function fakeUmgebung() {
       this.text = text;
     }
   };
-  return { oszillatoren, ansagen, abbrueche: () => abbrueche };
+  return { oszillatoren, ansagen, abbrueche: () => abbrueche, schliessungen: () => schliessungen };
 }
 
 test('Signaltöne lassen sich pro Art ausschalten', () => {
@@ -97,6 +103,30 @@ test('setStumm funktioniert auch destrukturiert ohne this-Bindung', () => {
   assert.equal(umgebung.abbrueche(), 1);
   geber.ansage('Hallo');
   assert.equal(umgebung.ansagen.length, 0);
+});
+
+test('dispose schließt den AudioContext und bricht Ansagen ab', () => {
+  const umgebung = fakeUmgebung();
+  const geber = erstelleSignalgeber({ sprache: true });
+  geber.signal('start');
+  geber.ansage('Hallo');
+  const abbruecheVorDispose = umgebung.abbrueche();
+  geber.dispose();
+  assert.equal(umgebung.schliessungen(), 1);
+  assert.equal(umgebung.abbrueche(), abbruecheVorDispose + 1);
+  geber.dispose();
+  assert.equal(umgebung.schliessungen(), 1);
+  assert.equal(umgebung.abbrueche(), abbruecheVorDispose + 1);
+});
+
+test('Stummschalten schließt den AudioContext nicht', () => {
+  const umgebung = fakeUmgebung();
+  const geber = erstelleSignalgeber();
+  geber.signal('start');
+  geber.setStumm(true);
+  assert.equal(umgebung.schliessungen(), 0);
+  geber.dispose();
+  assert.equal(umgebung.schliessungen(), 1);
 });
 
 test('Pause-Freigabe gilt für Pause und Fortsetzen gemeinsam', () => {

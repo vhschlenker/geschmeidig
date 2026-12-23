@@ -135,7 +135,7 @@ export function oeffnePlayer({
 
   function schliessen(): void {
     clearInterval(intervall);
-    signalgeber.stopp();
+    signalgeber.dispose();
     document.removeEventListener('keydown', tastatur);
     if (overlay.open) overlay.close();
     overlay.remove();

@@ -35,6 +35,7 @@ export interface Signalgeber {
   signal: (art: SignalArt) => void;
   ansage: (text: string) => void;
   stopp: () => void;
+  dispose: () => void;
 }
 
 export function erstelleSignalgeber({
@@ -43,11 +44,13 @@ export function erstelleSignalgeber({
   stumm = false,
 }: SignalgeberOptionen = {}): Signalgeber {
   let audioKontext: AudioContext | null = null;
+  let disposed = false;
   const tonFreigaben: TonFreigaben = { ...STANDARD_TOENE, ...toene };
   const spracheAktiv = sprache;
   let stummAktiv = stumm;
 
   function kontext(): AudioContext | null {
+    if (disposed) return null;
     const audioWindow = window as typeof window & { webkitAudioContext?: typeof AudioContext };
     const AudioContextKlasse = window.AudioContext ?? audioWindow.webkitAudioContext;
     if (!AudioContextKlasse) return null;
@@ -74,7 +77,7 @@ export function erstelleSignalgeber({
   }
 
   function spreche(text: string): void {
-    if (!spracheAktiv || !('speechSynthesis' in window)) return;
+    if (disposed || !spracheAktiv || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const ansage = new SpeechSynthesisUtterance(text);
     ansage.lang = 'de-DE';
@@ -106,6 +109,19 @@ export function erstelleSignalgeber({
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 
+  function dispose(): void {
+    if (disposed) return;
+    disposed = true;
+    stopp();
+    const ctx = audioKontext;
+    audioKontext = null;
+    if (ctx && ctx.state !== 'closed') {
+      try {
+        void ctx.close().catch(() => {});
+      } catch {}
+    }
+  }
+
   return {
     entsperren() {
       // Schaltet den Audio-Kontext innerhalb einer Nutzer-Geste frei und
@@ -132,6 +148,7 @@ export function erstelleSignalgeber({
       spreche(text);
     },
     stopp,
+    dispose,
   };
 }
 

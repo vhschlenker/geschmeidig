@@ -237,6 +237,7 @@ function renderEinstellungen() {
     geber.entsperren();
     geber.signal('start');
     setTimeout(() => geber.signal('ende'), 600);
+    setTimeout(() => geber.dispose(), 1400);
   });
   tonFieldset.append(testKnopf);
 
