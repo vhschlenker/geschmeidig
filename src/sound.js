@@ -74,6 +74,10 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
     fortsetzen: () => ton(587, 0.16, 0, 0.22),
   };
 
+  function stopp() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
   return {
     entsperren() {
       // Schaltet den Audio-Kontext innerhalb einer Nutzer-Geste frei und
@@ -88,7 +92,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
     },
     setStumm(aktiv) {
       stummAktiv = aktiv;
-      if (aktiv) this.stopp();
+      if (aktiv) stopp();
     },
     signal(art) {
       const schluessel = art === 'fortsetzen' ? 'pause' : art;
@@ -99,9 +103,7 @@ export function erstelleSignalgeber({ toene = {}, sprache = false, stumm = false
       if (stummAktiv) return;
       spreche(text);
     },
-    stopp() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    },
+    stopp,
   };
 }
 

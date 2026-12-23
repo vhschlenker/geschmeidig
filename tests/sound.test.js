@@ -89,6 +89,16 @@ test('setStumm bricht laufende Ansagen ab', () => {
   assert.equal(umgebung.abbrueche(), 1);
 });
 
+test('setStumm funktioniert auch destrukturiert ohne this-Bindung', () => {
+  const umgebung = fakeUmgebung();
+  const geber = erstelleSignalgeber({ sprache: true });
+  const { setStumm } = geber;
+  setStumm(true);
+  assert.equal(umgebung.abbrueche(), 1);
+  geber.ansage('Hallo');
+  assert.equal(umgebung.ansagen.length, 0);
+});
+
 test('Pause-Freigabe gilt für Pause und Fortsetzen gemeinsam', () => {
   const umgebung = fakeUmgebung();
   const geber = erstelleSignalgeber({ toene: { pause: false } });
