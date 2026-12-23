@@ -4,7 +4,7 @@ Anweisungen für Coding-Agents, die an diesem Repository arbeiten.
 
 ## Projekt
 
-- **Geschmeidig**: statische Web-App (Vite, vanilla JavaScript) für kurze
+- **Geschmeidig**: statische Web-App (Vite, TypeScript) für kurze
   Mobilitätsroutinen im Büroalltag – Morgens, im Bett, tagsüber, abends,
   je Slot maximal etwa 5 Minuten.
 - Deployment über GitHub Pages: `.github/workflows/deploy.yml` baut und
@@ -14,11 +14,15 @@ Anweisungen für Coding-Agents, die an diesem Repository arbeiten.
 
 ## Befehle
 
+Voraussetzung ist Node 26 LTS; die Tests und Skripte nutzen die native
+TypeScript-Unterstützung von Node.
+
 ```bash
 npm install        # Abhängigkeiten installieren
 npm run dev        # Daten konvertieren + Dev-Server
-npm test           # Unit-Tests der Rotationslogik (node:test)
-npm run build       # Daten konvertieren + Produktions-Build nach dist/
+npm test           # Unit-Tests (node:test, native TypeScript-Ausführung)
+npm run typecheck  # Strikter Typecheck von src/ und vite.config.ts
+npm run build      # Daten konvertieren + Produktions-Build nach dist/
 npm run build:data # nur YAML validieren und nach JSON konvertieren
 ```
 
@@ -39,10 +43,10 @@ npm run build:data # nur YAML validieren und nach JSON konvertieren
 
 - Sprache: Deutsch für UI-Texte, Commit-Messages und Dokumentation; in der
   App durchgehend Du-Form.
-- Reine Logik ohne DOMzugriff in `src/rotation.js` und `src/player.js`,
+- Reine Logik ohne DOMzugriff in `src/rotation.ts` und `src/player.ts`,
   damit sie in Node testbar bleibt; Tests liegen in `tests/` und nutzen
-  `node:test`. Der Player (`src/player.js`, `src/player-ui.js`,
-  `src/sound.js`) spielt Übungen mit Countdown ab; die Dauern schätzt er
+  `node:test`. Der Player (`src/player.ts`, `src/player-ui.ts`,
+  `src/sound.ts`) spielt Übungen mit Countdown ab; die Dauern schätzt er
   aus dem Freitext-Feld `dauer` – Änderungen an der Schätzung gehören in
   `dauerInSekunden` plus Test.
 - Zustand des Nutzers (Ausschlüsse, Verlauf, Statistik) nur im
@@ -56,7 +60,7 @@ npm run build:data # nur YAML validieren und nach JSON konvertieren
 
 - Voraussetzung: Im Repository unter **Settings → Pages → Source** muss
   **GitHub Actions** aktiviert sein.
-- Der Base-Pfad `/geschmeidig/` steht in `vite.config.js` und muss zum
+- Der Base-Pfad `/geschmeidig/` steht in `vite.config.ts` und muss zum
   Repository-Namen passen.
 - Nach dem Deployment liegt die App unter
   `https://<owner>.github.io/geschmeidig/`.

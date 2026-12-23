@@ -2,23 +2,26 @@
 
 Web-App für kurze Mobilitätsroutinen im Büroalltag: Morgens, im Bett, tagsüber
 am Arbeitsplatz und abends – je Slot höchstens etwa 5 Minuten. Gebaut mit Vite
-(vanilla JavaScript), die Datenbasis liegt als YAML vor und wird beim Build
+und TypeScript, die Datenbasis liegt als YAML vor und wird beim Build
 validiert und nach JSON konvertiert.
 
 ## Entwicklung
 
+Voraussetzung ist Node 26 LTS.
+
 ```bash
 npm install
-npm run dev      # Daten konvertieren + Dev-Server
-npm test         # Unit-Tests der Rotationslogik
-npm run build    # Daten konvertieren + Produktions-Build nach dist/
+npm run dev       # Daten konvertieren + Dev-Server
+npm test          # Unit-Tests mit node:test
+npm run typecheck # Strikter Typecheck von src/ und vite.config.ts
+npm run build     # Daten konvertieren + Produktions-Build nach dist/
 ```
 
 ## Datenpflege
 
 - `data/wissensbasis.yaml` ist die einzige inhaltliche Quelle (72 Übungen,
   22 Quellen, Routinen-Logik, Sicherheitshinweise, Kernbotschaften).
-- `scripts/build-data.mjs` validiert beim Build: eindeutige IDs, bekannte
+- `scripts/build-data.ts` validiert beim Build: eindeutige IDs, bekannte
   Quellen-Referenzen, bekannte Übungs-IDs in den Routinen, die Übungsanzahl,
   `platzbedarf`-Werte gegen das Vokabular aus `meta.platzbedarf_werte` sowie
   die Büro-Eignung aller Übungen im Tagsüber-Slot.
@@ -34,7 +37,7 @@ Der Workflow `.github/workflows/deploy.yml` baut bei jedem Push auf `main` und
 deployed nach GitHub Pages. Einmalig im Repository unter
 **Settings → Pages → Source** die Option **GitHub Actions** aktivieren.
 Die App liegt dann unter `https://<owner>.github.io/geschmeidig/` (der
-Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
+Base-Pfad ist in `vite.config.ts` auf `/geschmeidig/` eingestellt).
 
 ## Funktionsumfang (MVP)
 
@@ -50,7 +53,7 @@ Base-Pfad ist in `vite.config.js` auf `/geschmeidig/` eingestellt).
   Weiter, 5 Sekunden Übergang zwischen den Übungen sowie optionalen
   Signaltönen (WebAudio) und gekürzten Sprachansagen (SpeechSynthesis,
   Deutsch; Name, Dauer und Kernaussagen bis zur Satzgrenze, siehe
-  `ansageTextFuer` in `src/sound.js`)
+  `ansageTextFuer` in `src/sound.ts`)
 - Ton-Einstellungen **vor dem Start**: Im Einstellungsbereich lassen sich
   die Signale einzeln schalten (Startton, Countdown-Piepser, Endsignal,
   Übungswechsel, Fertig-Melodie, Pause) sowie Sprachansagen; die Auswahl
