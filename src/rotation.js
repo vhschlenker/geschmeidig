@@ -1,5 +1,7 @@
 // Reine Routinen-Logik ohne DOM-Zugriff, damit sie in Node testbar ist.
 
+import { yamlSlotKey } from './slots.js';
+
 export function hashString(text) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < text.length; i++) {
@@ -43,13 +45,6 @@ export function dauerInSekunden(dauer) {
   return Math.min(Math.max(Math.round(sekunden), 10), 240);
 }
 
-const SLOT_KEYS = {
-  morgens: 'morgens',
-  bett: 'morgens',
-  tagsueber: 'tagsüber',
-  abends: 'abends',
-};
-
 const ARBEITSPLATZ_WERTE = ['am_arbeitsplatz', 'vorplatz', 'raum'];
 
 export function istFuerBueroGeeignet(uebung) {
@@ -82,7 +77,7 @@ export function waehleRoutine(wissensbasis, slotKey, datumISO, zustand = {}, opt
   const gezeigt = zustand.gezeigt ?? {};
   const salz = optionen.salz ?? '';
   const uebungen = new Map(wissensbasis.übungen.map((u) => [u.id, u]));
-  const routine = wissensbasis.routinen[SLOT_KEYS[slotKey]];
+  const routine = wissensbasis.routinen[yamlSlotKey(slotKey)];
   const budget = (routine.budget_min ?? 5) * 60;
 
   let basisIds;

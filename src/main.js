@@ -4,22 +4,9 @@ import { el } from './dom.js';
 import { POSITION_LABEL, TYP_LABEL, humanisieren, istIOS } from './labels.js';
 import { oeffnePlayer } from './player-ui.js';
 import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
+import { SLOTS, slotDefinition, yamlSlotKey } from './slots.js';
 import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
 import { ladeZustand, speichereZustand } from './storage.js';
-
-const SLOTS = [
-  { key: 'morgens', label: 'Morgens' },
-  { key: 'bett', label: 'Im Bett' },
-  { key: 'tagsueber', label: 'Tagsüber' },
-  { key: 'abends', label: 'Abends' },
-];
-
-const SLOT_TITEL = {
-  morgens: 'Morgens',
-  bett: 'Bett',
-  tagsueber: 'Tagsüber',
-  abends: 'Abends',
-};
 
 let zustand = ladeZustand();
 let aktiverSlot = 'morgens';
@@ -251,17 +238,16 @@ function renderRoutine() {
   haupt.replaceChildren();
   const routine = routineFuerHeute();
   const datum = heuteISO();
-  const yamlSlot = aktiverSlot === 'bett' ? 'morgens' : aktiverSlot === 'tagsueber' ? 'tagsüber' : aktiverSlot;
+  const yamlSlot = yamlSlotKey(aktiverSlot);
+  const slotRoutine = wissensbasis.routinen[yamlSlot];
   const kontext =
-    aktiverSlot === 'bett'
-      ? wissensbasis.routinen.morgens.modus_bett.beschreibung
-      : wissensbasis.routinen[yamlSlot].kontext;
+    aktiverSlot === 'bett' ? slotRoutine.modus_bett.beschreibung : slotRoutine.kontext;
 
   haupt.append(
     el(
       'h2',
       undefined,
-      `${SLOT_TITEL[aktiverSlot]}-Routine, ca. ${minutenAnzeige(routine.gesamtSekunden)} Minuten`,
+      `${slotDefinition(aktiverSlot).titel}-Routine, ca. ${minutenAnzeige(routine.gesamtSekunden)} Minuten`,
     ),
   );
   haupt.append(el('p', 'kontext', kontext));
