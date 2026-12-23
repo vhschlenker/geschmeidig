@@ -3,7 +3,7 @@ import wissensbasis from './data/wissensbasis.json';
 import { el } from './dom.js';
 import { POSITION_LABEL, TYP_LABEL, humanisieren, istIOS } from './labels.js';
 import { oeffnePlayer } from './player-ui.js';
-import { hashString, routineRegistrieren, waehleRoutine } from './rotation.js';
+import { hashString, abspielRegistrieren, waehleRoutine } from './rotation.js';
 import { SLOTS, slotDefinition, yamlSlotKey } from './slots.js';
 import { TON_OPTIONEN, erstelleSignalgeber } from './sound.js';
 import { ladeZustand, speichereZustand } from './storage.js';
@@ -32,12 +32,15 @@ function routineFuerHeute() {
     salz: String(salzZaehler),
   });
   routineCache.set(cacheKey, routine);
-  zustand = routineRegistrieren(zustand, routine);
-  speichereZustand(zustand);
   return routine;
 }
 
-function playerStarten(playlist, index) {
+function playerStarten(playlist, index, routine = null) {
+  if (routine) {
+    const abgespieltIds = playlist.slice(index).map((u) => u.id);
+    zustand = abspielRegistrieren(zustand, wissensbasis, routine, abgespieltIds);
+    speichereZustand(zustand);
+  }
   oeffnePlayer({
     uebungen: playlist,
     startIndex: index,
@@ -74,7 +77,7 @@ function quellenDetails(uebung) {
   return details;
 }
 
-function uebungsKarte(uebung, playlist, index) {
+function uebungsKarte(uebung, playlist, index, routine = null) {
   const karte = el('article', 'karte');
   const kopf = el('div', 'karten-kopf');
   kopf.append(el('h3', undefined, uebung.name));
@@ -112,7 +115,7 @@ function uebungsKarte(uebung, playlist, index) {
   const aktionen = el('div', 'karten-aktionen');
   const abspielKnopf = el('button', 'sekundaer', '▶ Ab hier abspielen');
   abspielKnopf.type = 'button';
-  abspielKnopf.addEventListener('click', () => playerStarten(playlist, index));
+  abspielKnopf.addEventListener('click', () => playerStarten(playlist, index, routine));
   const ausschlussKnopf = el('button', 'sekundaer', 'Übung ausschließen');
   ausschlussKnopf.type = 'button';
   ausschlussKnopf.addEventListener('click', () => uebungAusschliessen(uebung.id));
@@ -255,7 +258,7 @@ function renderRoutine() {
   const alle = [...routine.basis, ...routine.rotation];
   const routineAbspielen = el('button', 'primary', '▶ Routine abspielen');
   routineAbspielen.type = 'button';
-  routineAbspielen.addEventListener('click', () => playerStarten(alle, 0));
+  routineAbspielen.addEventListener('click', () => playerStarten(alle, 0, routine));
   haupt.append(routineAbspielen);
 
   const hinweise = alle.filter((u) => u.hinweis_vorher);
@@ -272,7 +275,7 @@ function renderRoutine() {
 
   const liste = el('div', 'karten-liste');
   alle.forEach((uebung, index) => {
-    liste.append(uebungsKarte(uebung, alle, index));
+    liste.append(uebungsKarte(uebung, alle, index, routine));
   });
   haupt.append(liste);
 

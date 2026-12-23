@@ -175,3 +175,21 @@ export function routineRegistrieren(zustand, routine) {
   };
   return { ...zustand, verlauf, gezeigt };
 }
+
+// Registriert einen Abspiel-Vorgang: Erfasst werden nur die tatsächlich
+// abgespielten Übungen (abgespieltIds), nicht bloß die angezeigte Routine.
+// Bereits erfasste Übungen desselben Tages bleiben per Union erhalten, damit
+// ein späteres Teil-Abspiel ("Ab hier abspielen") nichts verwirft; doppelte
+// Zählung pro Tag verhindert routineRegistrieren.
+export function abspielRegistrieren(zustand, wissensbasis, routine, abgespieltIds) {
+  const vorherIds = zustand.verlauf?.[routine.slotKey]?.[routine.datum] ?? [];
+  const ids = [...new Set([...vorherIds, ...abgespieltIds])];
+  const nachId = new Map(wissensbasis.übungen.map((u) => [u.id, u]));
+  const liste = ids.map((id) => nachId.get(id)).filter((u) => u !== undefined);
+  return routineRegistrieren(zustand, {
+    slotKey: routine.slotKey,
+    datum: routine.datum,
+    basis: liste,
+    rotation: [],
+  });
+}

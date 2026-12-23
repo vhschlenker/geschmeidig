@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parse } from 'yaml';
 import {
+  abspielRegistrieren,
   dauerInSekunden,
   istFuerBueroGeeignet,
   routineRegistrieren,
@@ -136,4 +137,35 @@ test('Erneutes Registrieren ersetzt den Tag ohne Doppelzählung', () => {
   assert.equal(zustand.gezeigt['MOR-01'].anzahl, 1);
   assert.equal(zustand.gezeigt['MOR-02'], undefined);
   assert.equal(zustand.gezeigt['MOR-03'].anzahl, 1);
+});
+
+test('Abspiel registriert nur die tatsächlich gespielten Übungen', () => {
+  const routine = waehleRoutine(wissensbasis, 'morgens', '2026-03-02', leererZustand);
+  const alle = [...routine.basis, ...routine.rotation];
+  const abIndex1 = alle.slice(1).map((u) => u.id);
+  const zustand = abspielRegistrieren(leererZustand, wissensbasis, routine, abIndex1);
+  assert.deepEqual(zustand.verlauf.morgens['2026-03-02'], abIndex1);
+  assert.equal(zustand.gezeigt[alle[0].id], undefined);
+  assert.equal(zustand.gezeigt[alle[1].id].anzahl, 1);
+});
+
+test('Teil-Abspiel verwirft keine bereits erfassten Übungen des Tages', () => {
+  const routine = waehleRoutine(wissensbasis, 'morgens', '2026-03-02', leererZustand);
+  const ids = [...routine.basis, ...routine.rotation].map((u) => u.id);
+  let zustand = abspielRegistrieren(leererZustand, wissensbasis, routine, ids);
+  zustand = abspielRegistrieren(zustand, wissensbasis, routine, ids.slice(2));
+  assert.deepEqual(zustand.verlauf.morgens['2026-03-02'], ids);
+  for (const id of ids) {
+    assert.equal(zustand.gezeigt[id].anzahl, 1, `${id} wurde doppelt gezählt`);
+  }
+});
+
+test('Abspiel am Folgetag erhöht die Zähler erneut', () => {
+  const routine = waehleRoutine(wissensbasis, 'morgens', '2026-03-02', leererZustand);
+  const ids = [...routine.basis, ...routine.rotation].map((u) => u.id);
+  let zustand = abspielRegistrieren(leererZustand, wissensbasis, routine, ids);
+  const folgeRoutine = { ...routine, datum: '2026-03-03' };
+  zustand = abspielRegistrieren(zustand, wissensbasis, folgeRoutine, ids);
+  assert.equal(zustand.gezeigt[ids[0]].anzahl, 2);
+  assert.equal(zustand.gezeigt[ids[0]].zuletzt, '2026-03-03');
 });
