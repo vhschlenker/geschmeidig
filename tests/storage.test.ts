@@ -2,22 +2,44 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { STANDARD_TOENE } from '../src/sound.ts';
 import { ladeZustand, speichereZustand, SCHEMA_VERSION } from '../src/storage.ts';
+import type { NutzerZustand } from '../src/types.ts';
 
 const SCHLUESSEL = 'geschmeidig.v2';
 const LEGACY_SCHLUESSEL = 'geschmeidig.v1';
 const HEUTE = '2026-06-15';
 
-function localStorageMock() {
-  const speicher = new Map();
+function localStorageMock(): Storage {
+  const speicher = new Map<string, string>();
   return {
-    getItem: (k) => (speicher.has(k) ? speicher.get(k) : null),
-    setItem: (k, v) => speicher.set(k, String(v)),
-    removeItem: (k) => speicher.delete(k),
+    get length() {
+      return speicher.size;
+    },
+    clear: () => {
+      speicher.clear();
+    },
+    getItem: (k: string) => (speicher.has(k) ? speicher.get(k)! : null),
+    key: (index: number) => [...speicher.keys()][index] ?? null,
+    removeItem: (k: string) => {
+      speicher.delete(k);
+    },
+    setItem: (k: string, v: string) => {
+      speicher.set(k, String(v));
+    },
   };
 }
 
-function speichern(wert: unknown, schluessel = SCHLUESSEL) {
+function speichern(wert: unknown, schluessel = SCHLUESSEL): void {
   localStorage.setItem(schluessel, JSON.stringify(wert));
+}
+
+function gelesenerRoh(): string {
+  const roh = localStorage.getItem(SCHLUESSEL);
+  if (roh === null) throw new Error('Kein gespeicherter Zustand vorhanden');
+  return roh;
+}
+
+function gespeicherterZustand(): NutzerZustand {
+  return JSON.parse(gelesenerRoh()) as NutzerZustand;
 }
 
 test('ladeZustand liefert Standardwerte ohne gespeicherte Daten', () => {
@@ -54,7 +76,7 @@ test('speichereZustand schreibt einen lesbaren Stand mit Schemaversion', () => {
   const zustand = ladeZustand(null, HEUTE);
   zustand.sprache = true;
   speichereZustand(zustand, HEUTE);
-  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
+  const gespeichert = gespeicherterZustand();
   assert.equal(gespeichert.sprache, true);
   assert.equal(gespeichert.version, SCHEMA_VERSION);
 });
@@ -130,7 +152,7 @@ test('Legacy-Zustand wird migriert und unter dem neuen Schlüssel gespeichert', 
   assert.equal(zustand.hatBand, true);
   assert.deepEqual(zustand.ausgeschlossen, ['MOR-01']);
   assert.equal(localStorage.getItem(LEGACY_SCHLUESSEL), null);
-  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
+  const gespeichert = gespeicherterZustand();
   assert.equal(gespeichert.version, SCHEMA_VERSION);
   assert.equal(gespeichert.hatBand, true);
 });
@@ -167,7 +189,7 @@ test('Auch das Speichern entfernt abgelaufene Verlaufseinträge', () => {
     },
   };
   speichereZustand(zustand, HEUTE);
-  const gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL));
+  const gespeichert = gespeicherterZustand();
   assert.deepEqual(gespeichert.verlauf, { morgens: { [HEUTE]: ['MOR-02'] } });
 });
 
@@ -183,7 +205,7 @@ test('Kumulierte Statistik bleibt trotz altem Zuletzt-Datum erhalten', () => {
 test('Eine zukünftige Schemaversion wird weder gelesen noch überschrieben', () => {
   globalThis.localStorage = localStorageMock();
   speichern({ version: SCHEMA_VERSION + 1, hatBand: true });
-  const roh = localStorage.getItem(SCHLUESSEL);
+  const roh = gelesenerRoh();
   const zustand = ladeZustand(null, HEUTE);
   assert.equal(zustand.version, SCHEMA_VERSION + 1);
   assert.equal(zustand.hatBand, false);

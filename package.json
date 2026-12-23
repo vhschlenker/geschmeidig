@@ -12,10 +12,16 @@
     "preview": "vite preview",
     "build:data": "node scripts/build-data.ts",
     "pretypecheck": "npm run build:data",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts"
+    "typecheck": "npm run typecheck:app && npm run typecheck:node",
+    "typecheck:app": "tsc --noEmit",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "test": "node --test tests/*.test.ts",
+    "pretest:e2e": "npm run build:data",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "yaml": "^2.9.1"

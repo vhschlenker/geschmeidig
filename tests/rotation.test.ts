@@ -10,12 +10,18 @@ import {
   vortagISO,
   waehleRoutine,
 } from '../src/rotation.ts';
+import type { NutzerZustand, RoutineRegistry, Uebung, Wissensbasis } from '../src/types.ts';
 
 const wissensbasis = parse(
   readFileSync(new URL('../data/wissensbasis.yaml', import.meta.url), 'utf8'),
-);
+) as Wissensbasis;
 
-const leererZustand = { ausgeschlossen: [], hatBand: false, verlauf: {}, gezeigt: {} };
+type TestZustand = Pick<
+  NutzerZustand,
+  'ausgeschlossen' | 'hatBand' | 'verlauf' | 'gezeigt'
+>;
+
+const leererZustand: TestZustand = { ausgeschlossen: [], hatBand: false, verlauf: {}, gezeigt: {} };
 
 test('dauerInSekunden schätzt Freitext-Dauern', () => {
   assert.equal(dauerInSekunden('60s, 8-10 langsame Wdh.'), 60);
@@ -55,7 +61,7 @@ test('Folgetag wiederholt keine Rotationsübung des Vortags', () => {
 });
 
 test('Ausgeschlossene Übungen erscheinen nirgends mehr', () => {
-  const pool = wissensbasis.routinen.morgens.rotations_pool;
+  const pool = wissensbasis.routinen.morgens.rotations_pool!;
   const zustand = { ...leererZustand, ausgeschlossen: pool.filter((id) => id !== 'MOR-02') };
   const routine = waehleRoutine(wissensbasis, 'morgens', '2026-03-02', zustand);
   assert.deepEqual(routine.rotation.map((u) => u.id), ['MOR-02']);
@@ -94,7 +100,7 @@ test('Tagsüber-Routine nur mit Übungen für den Arbeitsplatz', () => {
 
 test('Bett-Routine nutzt ausschließlich den Bett-Pool und bleibt im Budget', () => {
   const routine = waehleRoutine(wissensbasis, 'bett', '2026-03-02', leererZustand);
-  const poolIds = new Set(wissensbasis.routinen.morgens.modus_bett.pool);
+  const poolIds = new Set(wissensbasis.routinen.morgens.modus_bett!.pool);
   assert.ok(routine.basis.length === 0);
   assert.ok(routine.rotation.length >= 1);
   for (const uebung of routine.rotation) {
@@ -129,8 +135,17 @@ test('Zusatz-Impulse erscheinen nie zusätzlich in der Rotation', () => {
 });
 
 test('Erneutes Registrieren ersetzt den Tag ohne Doppelzählung', () => {
-  const u = (id) => wissensbasis.übungen.find((e) => e.id === id);
-  const routine = (ids) => ({ slotKey: 'morgens', datum: '2026-03-02', basis: ids.map(u), rotation: [] });
+  const u = (id: string): Uebung => {
+    const uebung = wissensbasis.übungen.find((e) => e.id === id);
+    if (!uebung) throw new Error(`Unbekannte Test-Übung: ${id}`);
+    return uebung;
+  };
+  const routine = (ids: string[]): RoutineRegistry => ({
+    slotKey: 'morgens',
+    datum: '2026-03-02',
+    basis: ids.map(u),
+    rotation: [],
+  });
   let zustand = routineRegistrieren(leererZustand, routine(['MOR-01', 'MOR-02']));
   zustand = routineRegistrieren(zustand, routine(['MOR-01', 'MOR-03']));
   assert.deepEqual(zustand.verlauf.morgens['2026-03-02'], ['MOR-01', 'MOR-03']);

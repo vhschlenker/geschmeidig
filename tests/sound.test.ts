@@ -2,27 +2,47 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ansageTextFuer, erstelleSignalgeber } from '../src/sound.ts';
 
+interface FakeOscillator {
+  frequency: { value: number };
+  type: string;
+  connect: () => void;
+  start: () => void;
+  stop: () => void;
+}
+
+class FakeAnsage {
+  text: string;
+  lang = '';
+  rate = 1;
+
+  constructor(text: string) {
+    this.text = text;
+  }
+}
+
 function fakeUmgebung() {
-  const oszillatoren = [];
-  const ansagen = [];
+  const oszillatoren: FakeOscillator[] = [];
+  const ansagen: FakeAnsage[] = [];
   let abbrueche = 0;
   let schliessungen = 0;
   class FakeAudioContext {
-    constructor() {
-      this.currentTime = 0;
-      this.state = 'running';
-      this.destination = {};
-    }
-    createOscillator() {
-      const oszillator = {
+    currentTime = 0;
+    state = 'running';
+    destination = {};
+
+    createOscillator(): FakeOscillator {
+      const oszillator: FakeOscillator = {
         frequency: { value: 0 },
         type: '',
         connect: () => {},
-        start: () => oszillatoren.push(oszillator),
+        start: () => {
+          oszillatoren.push(oszillator);
+        },
         stop: () => {},
       };
       return oszillator;
     }
+
     createGain() {
       return {
         gain: {
@@ -33,8 +53,10 @@ function fakeUmgebung() {
         connect: () => {},
       };
     }
+
     resume() {}
-    close() {
+
+    close(): Promise<void> {
       this.state = 'closed';
       schliessungen += 1;
       return Promise.resolve();
@@ -46,14 +68,12 @@ function fakeUmgebung() {
       cancel: () => {
         abbrueche += 1;
       },
-      speak: (ansage) => ansagen.push(ansage),
+      speak: (ansage: FakeAnsage) => {
+        ansagen.push(ansage);
+      },
     },
-  };
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) {
-      this.text = text;
-    }
-  };
+  } as unknown as Window & typeof globalThis;
+  globalThis.SpeechSynthesisUtterance = FakeAnsage as unknown as typeof SpeechSynthesisUtterance;
   return { oszillatoren, ansagen, abbrueche: () => abbrueche, schliessungen: () => schliessungen };
 }
 

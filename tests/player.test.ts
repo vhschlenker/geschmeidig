@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Player } from '../src/player.ts';
-import type { PlayerOptionen } from '../src/player.ts';
-import type { Uebung } from '../src/types.ts';
+import type { PlayerOptionen, PlayerSnapshot } from '../src/player.ts';
+import type { SignalArt, Uebung } from '../src/types.ts';
 
-function testUebungen() {
+function testUebungen(): Uebung[] {
   return [
-    { id: 'A', name: 'Erste', dauer: '30s' },
-    { id: 'B', name: 'Zweite', dauer: '60s' },
-    { id: 'C', name: 'Dritte', dauer: '45s' },
+    { id: 'A', name: 'Erste', dauer: '30s', position: 'sitzen', typ: 'mobilisation', anleitung: 'Erste Anleitung' },
+    { id: 'B', name: 'Zweite', dauer: '60s', position: 'stehen', typ: 'dehnung_dynamisch', anleitung: 'Zweite Anleitung' },
+    { id: 'C', name: 'Dritte', dauer: '45s', position: 'liegen', typ: 'entspannung', anleitung: 'Dritte Anleitung' },
   ];
 }
 
 function testPlayer(optionen: Partial<PlayerOptionen> = {}) {
   let zeit = 1_000_000;
-  const signale = [];
-  const snapshots = [];
+  const signale: SignalArt[] = [];
+  const snapshots: PlayerSnapshot[] = [];
   const player = new Player({
     uebungen: testUebungen(),
     now: () => zeit,
@@ -28,7 +28,7 @@ function testPlayer(optionen: Partial<PlayerOptionen> = {}) {
     player,
     signale,
     snapshots,
-    vorspulen: (ms) => {
+    vorspulen: (ms: number) => {
       zeit += ms;
     },
   };
