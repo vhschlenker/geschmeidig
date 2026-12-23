@@ -65,8 +65,7 @@ function quellenDetails(uebung) {
     const quelle = wissensbasis.quellen[key];
     if (!quelle) continue;
     const punkt = el('li');
-    punkt.append(el('span', undefined, quelle.name + ' '));
-    const link = el('a', undefined, 'Link');
+    const link = el('a', undefined, quelle.name);
     link.href = quelle.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';

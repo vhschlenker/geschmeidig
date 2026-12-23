@@ -9,6 +9,16 @@ import { ansageTextFuer, erstelleSignalgeber } from './sound.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Schreibzugriffe aufs DOM nur bei tatsächlicher Änderung (der Player tickt
+// alle 200 ms, die meisten Felder bleiben dabei unverändert).
+function setzeText(knoten, text) {
+  if (knoten.textContent !== text) knoten.textContent = text;
+}
+
+function setzeStyle(knoten, eigenschaft, wert) {
+  if (knoten.style[eigenschaft] !== wert) knoten.style[eigenschaft] = wert;
+}
+
 function icon(pfade) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -41,6 +51,7 @@ export function oeffnePlayer({
   signalgeber.entsperren();
   let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
+  let letzterPauseZustand = null;
 
   // Natives dialog mit showModal(): Fokus-Falle, Escape und Fokus-Rückgabe
   // übernimmt der Browser, statt sie hier nachzubauen.
@@ -126,24 +137,35 @@ export function oeffnePlayer({
     const angezeigt = inUebergang ? s.naechsteUebung : s.uebung;
 
     const positionsNummer = inUebergang ? s.index + 2 : s.index + 1;
-    zaehler.textContent = `Übung ${positionsNummer} / ${s.anzahl}`;
-    phaseText.textContent =
-      s.status === 'pausiert' ? 'Pausiert' : inUebergang ? 'Kurz durchatmen …' : '';
-    nameText.textContent = inUebergang ? `Gleich: ${angezeigt.name}` : angezeigt.name;
-    timerText.textContent = formatUhrzeit(s.verbleibendSekunden);
+    setzeText(zaehler, `Übung ${positionsNummer} / ${s.anzahl}`);
+    setzeText(
+      phaseText,
+      s.status === 'pausiert' ? 'Pausiert' : inUebergang ? 'Kurz durchatmen …' : '',
+    );
+    setzeText(nameText, inUebergang ? `Gleich: ${angezeigt.name}` : angezeigt.name);
+    setzeText(timerText, formatUhrzeit(s.verbleibendSekunden));
     const fortschritt = s.dauerSekunden > 0 ? 1 - s.verbleibendSekunden / s.dauerSekunden : 0;
-    balkenInnen.style.width = `${Math.round(fortschritt * 100)}%`;
-    dauerText.textContent = `${angezeigt.dauer} · ${POSITION_LABEL[angezeigt.position] ?? humanisieren(angezeigt.position)}`;
-    hinweisText.textContent = angezeigt.hinweis_vorher ?? '';
-    hinweisText.style.display = angezeigt.hinweis_vorher ? '' : 'none';
-    anleitungText.textContent = angezeigt.anleitung;
-    atemText.textContent = angezeigt.atemrhythmus
-      ? `Beim Einatmen: ${angezeigt.atemrhythmus.einatmen}. Beim Ausatmen: ${angezeigt.atemrhythmus.ausatmen}.`
-      : '';
-    atemText.style.display = angezeigt.atemrhythmus ? '' : 'none';
+    setzeStyle(balkenInnen, 'width', `${Math.round(fortschritt * 100)}%`);
+    setzeText(
+      dauerText,
+      `${angezeigt.dauer} · ${POSITION_LABEL[angezeigt.position] ?? humanisieren(angezeigt.position)}`,
+    );
+    setzeText(hinweisText, angezeigt.hinweis_vorher ?? '');
+    setzeStyle(hinweisText, 'display', angezeigt.hinweis_vorher ? '' : 'none');
+    setzeText(anleitungText, angezeigt.anleitung);
+    setzeText(
+      atemText,
+      angezeigt.atemrhythmus
+        ? `Beim Einatmen: ${angezeigt.atemrhythmus.einatmen}. Beim Ausatmen: ${angezeigt.atemrhythmus.ausatmen}.`
+        : '',
+    );
+    setzeStyle(atemText, 'display', angezeigt.atemrhythmus ? '' : 'none');
     const pausiert = s.status === 'pausiert';
-    pauseText.textContent = pausiert ? 'Fortsetzen' : 'Pause';
-    pauseIcon.replaceChildren(icon(pausiert ? ICON_PLAY : ICON_PAUSE));
+    setzeText(pauseText, pausiert ? 'Fortsetzen' : 'Pause');
+    if (letzterPauseZustand !== pausiert) {
+      letzterPauseZustand = pausiert;
+      pauseIcon.replaceChildren(icon(pausiert ? ICON_PLAY : ICON_PAUSE));
+    }
 
     const schluessel = `${s.index}:${s.phase}:${s.status}`;
     if (schluessel !== letzterAnsageSchluessel) {
