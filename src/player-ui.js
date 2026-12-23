@@ -39,13 +39,12 @@ export function oeffnePlayer({
 }) {
   const signalgeber = erstelleSignalgeber({ toene, sprache, stumm });
   signalgeber.entsperren();
-  const zuvorFokussiert = document.activeElement;
   let stummAktiv = stumm;
   let letzterAnsageSchluessel = '';
 
-  const overlay = el('div', 'player-overlay');
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
+  // Natives dialog mit showModal(): Fokus-Falle, Escape und Fokus-Rückgabe
+  // übernimmt der Browser, statt sie hier nachzubauen.
+  const overlay = el('dialog', 'player-overlay');
   overlay.setAttribute('aria-label', 'Übungs-Player');
 
   const kopf = el('div', 'player-kopf');
@@ -99,6 +98,7 @@ export function oeffnePlayer({
 
   overlay.append(kopf, haupt, steuerung);
   document.body.append(overlay);
+  overlay.showModal();
   document.body.style.overflow = 'hidden';
 
   const player = new Player({
@@ -111,11 +111,9 @@ export function oeffnePlayer({
     clearInterval(intervall);
     signalgeber.stopp();
     document.removeEventListener('keydown', tastatur);
+    if (overlay.open) overlay.close();
     overlay.remove();
     document.body.style.overflow = '';
-    if (zuvorFokussiert && typeof zuvorFokussiert.focus === 'function') {
-      zuvorFokussiert.focus();
-    }
     onClose();
   }
 
@@ -161,24 +159,6 @@ export function oeffnePlayer({
   }
 
   function tastatur(ereignis) {
-    if (ereignis.key === 'Escape') {
-      player.stop();
-      return;
-    }
-    if (ereignis.key === 'Tab') {
-      const fokusierbar = [...overlay.querySelectorAll('button, input')].filter((k) => !k.disabled);
-      if (fokusierbar.length === 0) return;
-      const erstes = fokusierbar[0];
-      const letztes = fokusierbar[fokusierbar.length - 1];
-      if (ereignis.shiftKey && document.activeElement === erstes) {
-        ereignis.preventDefault();
-        letztes.focus();
-      } else if (!ereignis.shiftKey && document.activeElement === letztes) {
-        ereignis.preventDefault();
-        erstes.focus();
-      }
-      return;
-    }
     if (ereignis.key === ' ' && !['INPUT', 'TEXTAREA'].includes(ereignis.target.tagName)) {
       ereignis.preventDefault();
       player.togglePause();
@@ -190,6 +170,11 @@ export function oeffnePlayer({
   weiterKnopf.addEventListener('click', () => player.weiter());
   zurueckKnopf.addEventListener('click', () => player.zurueck());
   document.addEventListener('keydown', tastatur);
+  overlay.addEventListener('cancel', (ereignis) => {
+    // Escape: statt des nativen Schließens kontrolliert über den Player beenden.
+    ereignis.preventDefault();
+    player.stop();
+  });
 
   const intervall = setInterval(() => player.tick(), 200);
   player.start(startIndex);
